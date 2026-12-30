@@ -2,7 +2,8 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="./mobile.css" />
 <script src="./support.js"></script>
 </head>
 <body>
@@ -27,8 +28,8 @@
   <dc-import name="StoreChrome" active="" hint-size="100%,222px"></dc-import>
 
   <sc-if value="{{ signedOut }}" hint-placeholder-val="{{ false }}">
-    <section style="max-width: 620px; margin: 0 auto; padding: 90px clamp(16px, 3.5vw, 40px) 120px; display: flex; flex-direction: column; gap: 16px;">
-      <h1 style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 30px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 600;">{{ signInHeading }}</h1>
+    <section class="fc-acct-signedout" style="max-width: 620px; margin: 0 auto; padding: 90px clamp(16px, 3.5vw, 40px) 120px; display: flex; flex-direction: column; gap: 16px;">
+      <h1 class="fc-page-title" style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 30px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 600;">{{ signInHeading }}</h1>
       <p style="margin: 0; font-size: 14px; line-height: 1.65; color: oklch(0.46 0.008 250);">{{ signInBody }}</p>
       <div style="display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap;">
         <a href="Sign-In.dc.html" style="display: flex; align-items: center; height: 46px; padding: 0 24px; border-radius: 2px; background: oklch(0.19 0.008 250); color: oklch(0.985 0.002 240); font-size: 13.5px; font-weight: 500;" style-hover="background: oklch(0.40 0.105 262); color: oklch(0.985 0.002 240);">{{ signInCta }}</a>
@@ -38,16 +39,16 @@
   </sc-if>
 
   <sc-if value="{{ signedIn }}" hint-placeholder-val="{{ true }}">
-  <section style="max-width: 1400px; margin: 0 auto; padding: 34px clamp(16px, 3.5vw, 40px) 0;">
-    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 26px; border-bottom: 1px solid oklch(0.9 0.004 250); flex-wrap: wrap;">
+  <section class="fc-page-section" style="max-width: 1400px; margin: 0 auto; padding: 34px clamp(16px, 3.5vw, 40px) 0;">
+    <div class="fc-page-head" style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 26px; border-bottom: 1px solid oklch(0.9 0.004 250); flex-wrap: wrap;">
       <div style="display: flex; flex-direction: column; gap: 11px;">
         <span style="font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: oklch(0.40 0.105 262);">{{ tierLabel }}</span>
-        <h1 style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 33px; line-height: 1.06; letter-spacing: -0.02em; font-weight: 600;">{{ greeting }}</h1>
+        <h1 class="fc-page-title" style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 33px; line-height: 1.06; letter-spacing: -0.02em; font-weight: 600;">{{ greeting }}</h1>
         <span style="font-size: 13.5px; color: oklch(0.5 0.008 250);">{{ subline }}</span>
       </div>
-      <div style="display: grid; grid-template-columns: repeat(3, minmax(120px, 1fr)); gap: 12px;">
+      <div class="fc-acct-stats" style="display: grid; grid-template-columns: repeat(3, minmax(120px, 1fr)); gap: 12px;">
         <sc-for list="{{ stats }}" as="s" hint-placeholder-count="3">
-          <div style="display: flex; flex-direction: column; gap: 5px; padding: 15px 16px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
+          <div class="fc-acct-stat" style="display: flex; flex-direction: column; gap: 5px; padding: 15px 16px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
             <span style="font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: oklch(0.55 0.008 250);">{{ s.label }}</span>
             <span style="font-size: 20px; font-weight: 500; letter-spacing: -0.02em;">{{ s.value }}</span>
           </div>
@@ -56,24 +57,24 @@
     </div>
   </section>
 
-  <section style="max-width: 1400px; margin: 0 auto; padding: 30px clamp(16px, 3.5vw, 40px) 68px; display: flex; flex-wrap: wrap; gap: 40px; align-items: start;">
+  <section class="fc-acct-layout" style="max-width: 1400px; margin: 0 auto; padding: 30px clamp(16px, 3.5vw, 40px) 68px; display: flex; flex-wrap: wrap; gap: 40px; align-items: start;">
 
-    <aside style="flex: 0 1 208px; min-width: 180px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 24px;">
+    <aside class="fc-acct-tabs" style="flex: 0 1 208px; min-width: 180px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 24px;">
       <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
-        <button onClick="{{ t.pick }}" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 42px; padding: 0 14px; border: 0; border-left: 2px solid {{ t.line }}; background: {{ t.bg }}; cursor: pointer; font-family: inherit; font-size: 13.5px; color: {{ t.color }}; text-align: left;" style-hover="background: oklch(0.955 0.003 240);">
+        <button class="fc-acct-tab" onClick="{{ t.pick }}" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 42px; padding: 0 14px; border: 0; border-left: 2px solid {{ t.line }}; background: {{ t.bg }}; cursor: pointer; font-family: inherit; font-size: 13.5px; color: {{ t.color }}; text-align: left;" style-hover="background: oklch(0.955 0.003 240);">
           <span>{{ t.label }}</span>
           <span style="font-size: 12px; color: oklch(0.62 0.006 250);">{{ t.count }}</span>
         </button>
       </sc-for>
     </aside>
 
-    <div style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 20px;">
+    <div class="fc-acct-main" style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 20px;">
 
       <sc-if value="{{ isOrders }}" hint-placeholder-val="{{ true }}">
         <div style="display: flex; flex-direction: column; gap: 14px;">
           <sc-for list="{{ orders }}" as="o" hint-placeholder-count="3">
             <div style="display: flex; flex-direction: column; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
-              <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 20px; align-items: center; padding: 18px 22px; border-bottom: 1px solid oklch(0.945 0.004 250);">
+              <div class="fc-acct-order-head" style="display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 20px; align-items: center; padding: 18px 22px; border-bottom: 1px solid oklch(0.945 0.004 250);">
                 <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
                   <a href="{{ o.href }}" style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12.5px;">{{ o.id }}</a>
                   <span style="font-size: 12.5px; color: oklch(0.55 0.008 250);">{{ o.meta }}</span>
@@ -82,10 +83,10 @@
                 <span style="font-size: 17px; font-weight: 500;">{{ o.total }}</span>
               </div>
 
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 28px; padding: 18px 22px;">
+              <div class="fc-acct-order-body" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 28px; padding: 18px 22px;">
                 <div style="display: flex; flex-direction: column; gap: 9px;">
                   <sc-for list="{{ o.lines }}" as="l" hint-placeholder-count="2">
-                    <div style="display: grid; grid-template-columns: 74px minmax(0, 1fr) 42px 76px; gap: 12px; align-items: center; font-size: 13px;">
+                    <div class="fc-acct-line" style="display: grid; grid-template-columns: 74px minmax(0, 1fr) 42px 76px; gap: 12px; align-items: center; font-size: 13px;">
                       <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: oklch(0.55 0.008 250);">{{ l.cat }}</span>
                       <a href="{{ l.href }}" style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ l.name }}</a>
                       <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11.5px;">×{{ l.qty }}</span>
@@ -93,19 +94,19 @@
                     </div>
                   </sc-for>
                 </div>
-                <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div class="fc-acct-tracking" style="display: flex; flex-direction: column; gap: 10px;">
                   <div style="display: flex; flex-direction: column; gap: 5px;">
                     <span style="font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: oklch(0.55 0.008 250);">{{ trackingLabel }}</span>
                     <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11.5px; color: {{ o.trackColor }};">{{ o.tracking }}</span>
                   </div>
-                  <div style="display: flex; gap: 8px; margin-top: 2px;">
+                  <div class="fc-acct-actions" style="display: flex; gap: 8px; margin-top: 2px;">
                     <button onClick="{{ o.reorder }}" style="flex: 1; height: 36px; border: 1px solid oklch(0.88 0.004 250); border-radius: 2px; background: transparent; cursor: pointer; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; color: oklch(0.32 0.008 250);" style-hover="border-color: oklch(0.40 0.105 262); color: oklch(0.40 0.105 262);">{{ o.reorderLabel }}</button>
                     <a href="{{ o.href }}" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 36px; border: 1px solid oklch(0.88 0.004 250); border-radius: 2px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; color: oklch(0.32 0.008 250);" style-hover="border-color: oklch(0.40 0.105 262); color: oklch(0.40 0.105 262);">{{ lotReportLabel }}</a>
                   </div>
                 </div>
               </div>
 
-              <div style="display: flex; align-items: center; gap: 0; padding: 0 22px 20px;">
+              <div class="fc-acct-tracker" style="display: flex; align-items: center; gap: 0; padding: 0 22px 20px;">
                 <sc-for list="{{ o.track }}" as="t" hint-placeholder-count="4">
                   <div style="display: flex; align-items: center; flex: 1;">
                     <span style="display: flex; flex-direction: column; gap: 6px; align-items: flex-start;">
@@ -121,7 +122,7 @@
             </div>
           </sc-for>
           <sc-if value="{{ noOrders }}" hint-placeholder-val="{{ false }}">
-            <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 80px 20px; border: 1px dashed oklch(0.87 0.006 250);">
+            <div class="fc-empty-box" style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 80px 20px; border: 1px dashed oklch(0.87 0.006 250);">
               <span style="font-family: Archivo, Helvetica, sans-serif; font-size: 28px; color: oklch(0.42 0.008 250);">{{ noOrdersText }}</span>
               <a href="Shop.dc.html" style="font-size: 13px; font-weight: 500; letter-spacing: 0; color: oklch(0.40 0.105 262);">{{ browseCatalogue }}</a>
             </div>
@@ -132,14 +133,14 @@
       <sc-if value="{{ isSaved }}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; flex-direction: column; gap: 20px;">
           <sc-if value="{{ hasSaved }}" hint-placeholder-val="{{ true }}">
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 20px;">
+            <div class="fc-pgrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 20px;">
               <sc-for list="{{ saved }}" as="p" hint-placeholder-count="3">
                 <dc-import name="ProductCard" cat="{{ p.cat }}" hint-size="100%,404px"></dc-import>
               </sc-for>
             </div>
           </sc-if>
           <sc-if value="{{ noSaved }}" hint-placeholder-val="{{ false }}">
-            <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 80px 20px; border: 1px dashed oklch(0.87 0.006 250);">
+            <div class="fc-empty-box" style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 80px 20px; border: 1px dashed oklch(0.87 0.006 250);">
               <span style="font-family: Archivo, Helvetica, sans-serif; font-size: 28px; color: oklch(0.42 0.008 250);">{{ noSavedText }}</span>
               <span style="font-size: 13.5px; color: oklch(0.55 0.008 250);">{{ noSavedHint }}</span>
             </div>
@@ -148,8 +149,8 @@
       </sc-if>
 
       <sc-if value="{{ isDetails }}" hint-placeholder-val="{{ false }}">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start;">
-          <div style="display: flex; flex-direction: column; gap: 16px; padding: 24px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
+        <div class="fc-acct-details" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start;">
+          <div class="fc-acct-card" style="display: flex; flex-direction: column; gap: 16px; padding: 24px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
             <span style="font-size: 15px; font-weight: 500;">{{ shippingAddressHeading }}</span>
             <sc-for list="{{ addressFields }}" as="f" hint-placeholder-count="5">
               <div style="display: flex; flex-direction: column; gap: 6px;">
@@ -160,7 +161,7 @@
             <button onClick="{{ saveAddress }}" style="height: 42px; margin-top: 4px; border: 0; border-radius: 2px; background: oklch(0.19 0.008 250); color: oklch(0.985 0.002 240); cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500; letter-spacing: 0;" style-hover="background: oklch(0.40 0.105 262);">{{ saveLabel }}</button>
           </div>
 
-          <div style="display: flex; flex-direction: column; gap: 14px; padding: 24px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
+          <div class="fc-acct-card" style="display: flex; flex-direction: column; gap: 14px; padding: 24px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
             <span style="font-size: 15px; font-weight: 500;">{{ preferencesHeading }}</span>
             <sc-for list="{{ prefs }}" as="p" hint-placeholder-count="3">
               <div style="display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid oklch(0.95 0.004 250);">
@@ -173,7 +174,7 @@
             </sc-for>
           </div>
 
-          <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px; background: oklch(0.19 0.008 250); color: oklch(0.88 0.006 250);">
+          <div class="fc-acct-paycard" style="display: flex; flex-direction: column; gap: 12px; padding: 24px; background: oklch(0.19 0.008 250); color: oklch(0.88 0.006 250);">
             <span style="font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: oklch(0.76 0.07 262);">{{ storeCreditHeading }}</span>
             <span style="font-size: 32px; font-weight: 500; letter-spacing: -0.02em; color: oklch(0.985 0.002 240);">{{ credit }}</span>
             <span style="font-size: 13px; line-height: 1.6; color: oklch(0.7 0.006 250);">{{ storeCreditNote }}</span>
@@ -216,27 +217,27 @@
           </div>
 
           <div style="display: flex; flex-direction: column; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
-            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 18px 22px; border-bottom: 1px solid oklch(0.93 0.004 250);">
+            <div class="fc-acct-history-head" style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 18px 22px; border-bottom: 1px solid oklch(0.93 0.004 250);">
               <span style="font-size: 15px; font-weight: 500;">{{ topUpHistoryHeading }}</span>
               <span style="font-size: 12.5px; color: oklch(0.55 0.008 250);">{{ topUpHistoryNote }}</span>
             </div>
             <sc-for list="{{ topUps }}" as="t" hint-placeholder-count="0">
-              <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 15px 22px; border-bottom: 1px solid oklch(0.955 0.004 250);">
+              <div class="fc-acct-history-row" style="display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 15px 22px; border-bottom: 1px solid oklch(0.955 0.004 250);">
                 <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; color: oklch(0.5 0.008 250); overflow-wrap: anywhere;">{{ t.ref }}</span>
                 <span style="font-size: 12.5px; color: oklch(0.55 0.008 250);">{{ t.date }}</span>
                 <span style="font-size: 13.5px; font-weight: 500;">{{ t.amount }}</span>
               </div>
             </sc-for>
             <sc-if value="{{ noTopUps }}" hint-placeholder-val="{{ true }}">
-              <span style="padding: 34px 22px; font-size: 13.5px; color: oklch(0.55 0.008 250);">{{ noTopUpsText }}</span>
+              <span class="fc-acct-note" style="padding: 34px 22px; font-size: 13.5px; color: oklch(0.55 0.008 250);">{{ noTopUpsText }}</span>
             </sc-if>
           </div>
         </div>
       </sc-if>
 
       <sc-if value="{{ isSecurity }}" hint-placeholder-val="{{ false }}">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; align-items: start;">
-          <div style="display: flex; flex-direction: column; gap: 14px; padding: 24px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
+        <div class="fc-acct-security" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; align-items: start;">
+          <div class="fc-acct-card" style="display: flex; flex-direction: column; gap: 14px; padding: 24px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
             <span style="font-size: 15px; font-weight: 500;">{{ changePasswordHeading }}</span>
             <div style="display: flex; flex-direction: column; gap: 6px;">
               <label style="font-size: 12.5px; font-weight: 500; color: oklch(0.56 0.008 250);">{{ currentPasswordLabel }}</label>
@@ -252,13 +253,13 @@
             </sc-if>
           </div>
 
-          <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
+          <div class="fc-acct-card" style="display: flex; flex-direction: column; gap: 12px; padding: 24px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
             <span style="font-size: 15px; font-weight: 500;">{{ sessionsHeading }}</span>
             <span style="font-size: 13px; line-height: 1.6; color: oklch(0.48 0.008 250);">{{ sessionLine }}</span>
             <button onClick="{{ signOut }}" style="align-self: flex-start; height: 42px; padding: 0 22px; border: 1px solid oklch(0.85 0.006 250); border-radius: 2px; background: transparent; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500; color: oklch(0.3 0.008 250);" style-hover="border-color: oklch(0.19 0.008 250);">{{ signOutLabel }}</button>
           </div>
 
-          <div style="display: flex; flex-direction: column; gap: 12px; padding: 24px; border: 1px solid oklch(0.84 0.06 27); background: oklch(0.985 0.004 27);">
+          <div class="fc-acct-card" style="display: flex; flex-direction: column; gap: 12px; padding: 24px; border: 1px solid oklch(0.84 0.06 27); background: oklch(0.985 0.004 27);">
             <span style="font-size: 15px; font-weight: 500; color: oklch(0.45 0.14 27);">{{ deleteAccountHeading }}</span>
             <span style="font-size: 13px; line-height: 1.6; color: oklch(0.42 0.03 27);">{{ deleteAccountNote }}</span>
             <button onClick="{{ deleteAccount }}" style="align-self: flex-start; height: 42px; padding: 0 22px; border: 0; border-radius: 2px; background: {{ deleteBg }}; color: oklch(0.985 0.002 240); cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500;">{{ deleteLabel }}</button>

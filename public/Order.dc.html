@@ -2,7 +2,8 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="./mobile.css" />
 <script src="./support.js"></script>
 </head>
 <body>
@@ -27,11 +28,11 @@
   <dc-import name="StoreChrome" active="" hint-size="100%,222px"></dc-import>
 
   <sc-if value="{{ found }}" hint-placeholder-val="{{ true }}">
-    <section style="max-width: 1400px; margin: 0 auto; padding: 30px clamp(16px, 3.5vw, 40px) 0;">
+    <section class="fc-page-section" style="max-width: 1400px; margin: 0 auto; padding: 30px clamp(16px, 3.5vw, 40px) 0;">
       <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding-bottom: 18px; border-bottom: 1px solid oklch(0.9 0.004 250); flex-wrap: wrap;">
         <div style="display: flex; flex-direction: column; gap: 8px;">
           <span style="font-size: 12.5px; color: oklch(0.5 0.008 250);">{{ placedLine }}</span>
-          <h1 style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 33px; line-height: 1.06; letter-spacing: -0.02em; font-weight: 600;">{{ orderHeading }}</h1>
+          <h1 class="fc-page-title" style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 33px; line-height: 1.06; letter-spacing: -0.02em; font-weight: 600;">{{ orderHeading }}</h1>
         </div>
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <span style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: 1px solid {{ statusBorder }}; background: {{ statusBg }}; color: {{ statusColor }}; font-size: 13px; font-weight: 500;">
@@ -42,7 +43,7 @@
       </div>
     </section>
 
-    <section style="max-width: 1400px; margin: 0 auto; padding: 24px clamp(16px, 3.5vw, 40px) 68px; display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; align-items: start;">
+    <section class="fc-order-grid" style="max-width: 1400px; margin: 0 auto; padding: 24px clamp(16px, 3.5vw, 40px) 68px; display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; align-items: start;">
 
       <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0;">
 
@@ -52,7 +53,7 @@
             <span style="font-size: 12.5px; color: oklch(0.52 0.008 250);">{{ etaLine }}</span>
           </div>
           <sc-for list="{{ steps }}" as="s" hint-placeholder-count="4">
-            <div style="display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 14px; padding: 13px 22px; border-bottom: 1px solid oklch(0.955 0.004 250); align-items: center;">
+            <div class="fc-order-step-row" style="display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 14px; padding: 13px 22px; border-bottom: 1px solid oklch(0.955 0.004 250); align-items: center;">
               <span style="width: 10px; height: 10px; background: {{ s.dot }}; border: 1px solid {{ s.ring }}; display: block;"></span>
               <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
                 <span style="font-size: 13.5px; font-weight: 500; color: {{ s.color }};">{{ s.label }}</span>
@@ -61,12 +62,12 @@
               <span style="font-size: 12.5px; color: oklch(0.58 0.008 250); white-space: nowrap;">{{ s.when }}</span>
             </div>
           </sc-for>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0;">
-            <div style="display: flex; flex-direction: column; gap: 5px; padding: 16px 22px; border-right: 1px solid oklch(0.955 0.004 250);">
+          <div class="fc-order-carriers" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0;">
+            <div class="fc-order-carrier-cell" style="display: flex; flex-direction: column; gap: 5px; padding: 16px 22px; border-right: 1px solid oklch(0.955 0.004 250);">
               <span style="font-size: 12.5px; color: oklch(0.55 0.008 250);">{{ carrierRefLabel }}</span>
-              <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; color: {{ trackingColor }};">{{ tracking }}</span>
+              <span class="fc-order-tracking" style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; color: {{ trackingColor }};">{{ tracking }}</span>
             </div>
-            <div style="display: flex; flex-direction: column; gap: 5px; padding: 16px 22px;">
+            <div class="fc-order-carrier-cell" style="display: flex; flex-direction: column; gap: 5px; padding: 16px 22px;">
               <span style="font-size: 12.5px; color: oklch(0.55 0.008 250);">{{ shipsToLabel }}</span>
               <span style="font-size: 13px;">{{ country }}, {{ email }}</span>
             </div>
@@ -74,11 +75,11 @@
         </div>
 
         <div style="display: flex; flex-direction: column; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
-          <div style="display: grid; grid-template-columns: 78px minmax(0, 1fr) 64px 88px; gap: 12px; padding: 12px 22px; border-bottom: 1px solid oklch(0.93 0.004 250); font-size: 12.5px; color: oklch(0.52 0.008 250);">
+          <div class="fc-order-lines-head" style="display: grid; grid-template-columns: 78px minmax(0, 1fr) 64px 88px; gap: 12px; padding: 12px 22px; border-bottom: 1px solid oklch(0.93 0.004 250); font-size: 12.5px; color: oklch(0.52 0.008 250);">
             <span>{{ colCat }}</span><span>{{ colItem }}</span><span style="text-align: right;">{{ colQty }}</span><span style="text-align: right;">{{ colLine }}</span>
           </div>
           <sc-for list="{{ lines }}" as="l" hint-placeholder-count="3">
-            <div style="display: grid; grid-template-columns: 78px minmax(0, 1fr) 64px 88px; gap: 12px; padding: 13px 22px; border-bottom: 1px solid oklch(0.955 0.004 250); align-items: baseline;">
+            <div class="fc-order-line" style="display: grid; grid-template-columns: 78px minmax(0, 1fr) 64px 88px; gap: 12px; padding: 13px 22px; border-bottom: 1px solid oklch(0.955 0.004 250); align-items: baseline;">
               <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; color: oklch(0.5 0.008 250);">{{ l.cat }}</span>
               <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
                 <a href="{{ l.href }}" style="font-size: 13.5px; font-weight: 500;">{{ l.name }}</a>
@@ -98,7 +99,7 @@
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0;">
-        <div style="display: flex; flex-direction: column; padding: 22px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
+        <div class="fc-order-note" style="display: flex; flex-direction: column; padding: 22px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
           <span style="font-size: 14px; font-weight: 600; padding-bottom: 12px;">{{ paymentLabel }}</span>
           <sc-for list="{{ summary }}" as="s" hint-placeholder-count="4">
             <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid oklch(0.95 0.004 250);">
@@ -112,7 +113,7 @@
           </div>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 12px; padding: 22px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
+        <div class="fc-order-panel" style="display: flex; flex-direction: column; gap: 12px; padding: 22px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
           <span style="font-size: 14px; font-weight: 600;">{{ wrongHeading }}</span>
           <p style="margin: 0; font-size: 13px; line-height: 1.6; color: oklch(0.45 0.008 250); text-wrap: pretty;">{{ wrongBody }}</p>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -121,7 +122,7 @@
           </div>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 10px; padding: 22px; border: 1px solid oklch(0.9 0.004 250);">
+        <div class="fc-order-panel" style="display: flex; flex-direction: column; gap: 10px; padding: 22px; border: 1px solid oklch(0.9 0.004 250);">
           <span style="font-size: 14px; font-weight: 600;">{{ lookupHeadingFound }}</span>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <input type="text" value="{{ lookup }}" onChange="{{ setLookup }}" onKeyDown="{{ lookupKey }}" placeholder="MP-24118" style="flex: 1; min-width: 140px; height: 42px; padding: 0 12px; border: 1px solid oklch(0.88 0.004 250); border-radius: 2px; background: oklch(0.985 0.002 240); font-size: 13.5px; outline: none;" style-focus="border-color: oklch(0.40 0.105 262);" />
@@ -134,17 +135,17 @@
   </sc-if>
 
   <sc-if value="{{ notFound }}" hint-placeholder-val="{{ false }}">
-    <section style="max-width: 620px; margin: 0 auto; padding: 80px clamp(16px, 3.5vw, 40px) 110px; display: flex; flex-direction: column; gap: 16px;">
-      <h1 style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 30px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 600;">{{ lookupHeadingNotFound }}</h1>
+    <section class="fc-order-nf" style="max-width: 620px; margin: 0 auto; padding: 80px clamp(16px, 3.5vw, 40px) 110px; display: flex; flex-direction: column; gap: 16px;">
+      <h1 class="fc-order-nf-title" style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 30px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 600;">{{ lookupHeadingNotFound }}</h1>
       <p style="margin: 0; font-size: 14px; line-height: 1.65; color: oklch(0.45 0.008 250);">{{ lookupHint }}</p>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <input type="text" value="{{ lookup }}" onChange="{{ setLookup }}" onKeyDown="{{ lookupKey }}" placeholder="{{ lookupInputPlaceholder }}" style="flex: 1; min-width: 200px; height: 46px; padding: 0 14px; border: 1px solid oklch(0.88 0.004 250); border-radius: 2px; background: oklch(0.985 0.002 240); font-size: 14px; outline: none;" style-focus="border-color: oklch(0.40 0.105 262);" />
+      <div class="fc-order-lookup-row" style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <input class="fc-order-lookup-input" type="text" value="{{ lookup }}" onChange="{{ setLookup }}" onKeyDown="{{ lookupKey }}" placeholder="{{ lookupInputPlaceholder }}" style="flex: 1; min-width: 200px; height: 46px; padding: 0 14px; border: 1px solid oklch(0.88 0.004 250); border-radius: 2px; background: oklch(0.985 0.002 240); font-size: 14px; outline: none;" style-focus="border-color: oklch(0.40 0.105 262);" />
         <button onClick="{{ doLookup }}" style="height: 46px; padding: 0 22px; border: 0; border-radius: 2px; background: oklch(0.19 0.008 250); color: oklch(0.985 0.002 240); cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500;" style-hover="background: oklch(0.40 0.105 262);">{{ findItLabel }}</button>
       </div>
       <sc-if value="{{ hasRecent }}" hint-placeholder-val="{{ false }}">
       <div style="display: flex; flex-direction: column; gap: 0; margin-top: 10px; border-top: 1px solid oklch(0.9 0.004 250);">
         <sc-for list="{{ recent }}" as="r" hint-placeholder-count="3">
-          <a href="{{ r.href }}" style="display: grid; grid-template-columns: 100px minmax(0, 1fr) auto; gap: 14px; padding: 13px 2px; border-bottom: 1px solid oklch(0.94 0.004 250); align-items: baseline;">
+          <a class="fc-order-recent-row" href="{{ r.href }}" style="display: grid; grid-template-columns: 100px minmax(0, 1fr) auto; gap: 14px; padding: 13px 2px; border-bottom: 1px solid oklch(0.94 0.004 250); align-items: baseline;">
             <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12.5px;">{{ r.id }}</span>
             <span style="font-size: 13px; color: oklch(0.45 0.008 250); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ r.summary }}</span>
             <span style="font-size: 13px; font-weight: 500;">{{ r.total }}</span>

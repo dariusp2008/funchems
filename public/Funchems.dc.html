@@ -2,7 +2,8 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="./mobile.css" />
 <script src="./support.js"></script>
 </head>
 <body>
@@ -26,21 +27,21 @@
 
   <dc-import name="StoreChrome" active="n1" hint-size="100%,222px"></dc-import>
 
-  <section style="max-width: 1400px; margin: 0 auto; padding: 28px clamp(16px, 3.5vw, 40px) 0;">
-    <div style="position: relative; width: 100%; aspect-ratio: 2.35 / 1; min-height: 460px; overflow: hidden; background: oklch(0.93 0.004 250); border: 1px solid oklch(0.9 0.004 250); border-radius: 2px;">
+  <section class="fc-hero-section" style="max-width: 1400px; margin: 0 auto; padding: 28px clamp(16px, 3.5vw, 40px) 0;">
+    <div class="fc-hero" style="position: relative; width: 100%; aspect-ratio: 2.35 / 1; min-height: 460px; overflow: hidden; background: oklch(0.93 0.004 250); border: 1px solid oklch(0.9 0.004 250); border-radius: 2px;">
 
       <sc-for list="{{ slides }}" as="slide" hint-placeholder-count="3">
-        <div style="position: absolute; inset: 0; opacity: {{ slide.opacity }}; transition: opacity 700ms cubic-bezier(0.4,0,0.2,1); pointer-events: {{ slide.pointer }};">
+        <div class="fc-slide" style="position: absolute; inset: 0; opacity: {{ slide.opacity }}; transition: opacity 700ms cubic-bezier(0.4,0,0.2,1); pointer-events: {{ slide.pointer }};">
           <div style="position: absolute; inset: 0; background-color: oklch(0.93 0.004 250); background-image: {{ slide.image }}; background-size: cover; background-position: center;"></div>
-          <div style="position: absolute; inset: 0; background: linear-gradient(100deg, oklch(0.985 0.002 240 / 0.96) 0%, oklch(0.985 0.002 240 / 0.86) 34%, oklch(0.985 0.002 240 / 0) 66%);"></div>
+          <div class="fc-hero-shade" style="position: absolute; inset: 0; background: linear-gradient(100deg, oklch(0.985 0.002 240 / 0.96) 0%, oklch(0.985 0.002 240 / 0.86) 34%, oklch(0.985 0.002 240 / 0) 66%);"></div>
           
-          <div style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 1.6vw, 22px); padding: clamp(20px, 3vw, 40px) clamp(32px, 5.4vw, 76px) clamp(72px, 7vw, 92px); max-width: 64%;">
+          <div class="fc-hero-copy" style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 1.6vw, 22px); padding: clamp(20px, 3vw, 40px) clamp(32px, 5.4vw, 76px) clamp(72px, 7vw, 92px); max-width: 64%;">
             <sc-if value="{{ slide.eyebrow }}" hint-placeholder-val="{{ true }}">
               <span style="display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: 0; font-weight: 500; color: oklch(0.40 0.105 262);">
                 {{ slide.eyebrow }}
               </span>
             </sc-if>
-            <h1 style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: clamp(30px, 3.4vw, 46px); line-height: 1; letter-spacing: -0.02em; font-weight: 600; text-wrap: balance;">{{ slide.title }}</h1>
+            <h1 class="fc-hero-title" style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: clamp(30px, 3.4vw, 46px); line-height: 1; letter-spacing: -0.02em; font-weight: 600; text-wrap: balance;">{{ slide.title }}</h1>
             <p style="margin: 0; max-width: 46ch; font-size: clamp(13px, 1.1vw, 15px); line-height: 1.6; color: oklch(0.44 0.008 250); text-wrap: pretty;">{{ slide.body }}</p>
             <div style="display: flex; align-items: center; gap: 12px; margin-top: 4px; flex-wrap: wrap;">
               <a href="{{ slide.ctaHref }}" style="display: flex; align-items: center; height: 44px; padding: 0 26px; border-radius: 2px; background: oklch(0.19 0.008 250); color: oklch(0.985 0.002 240); font-size: 13px; font-weight: 500; letter-spacing: 0;" style-hover="background: oklch(0.40 0.105 262); color: oklch(0.985 0.002 240);">{{ slide.cta }}</a>
@@ -52,16 +53,16 @@
         </div>
       </sc-for>
 
-      <div style="position: absolute; right: 28px; bottom: 24px; display: flex; gap: 6px; z-index: 5;">
-        <button onClick="{{ prevSlide }}" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid oklch(0.85 0.006 250); border-radius: 2px; background: oklch(0.985 0.002 240 / 0.86); cursor: pointer; color: oklch(0.28 0.008 250);" style-hover="background: oklch(0.19 0.008 250); border-color: oklch(0.19 0.008 250); color: oklch(0.985 0.002 240);">
+      <div class="fc-hero-arrows" style="position: absolute; right: 28px; bottom: 24px; display: flex; gap: 6px; z-index: 5;">
+        <button class="fc-hero-arrow" onClick="{{ prevSlide }}" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid oklch(0.85 0.006 250); border-radius: 2px; background: oklch(0.985 0.002 240 / 0.86); cursor: pointer; color: oklch(0.28 0.008 250);" style-hover="background: oklch(0.19 0.008 250); border-color: oklch(0.19 0.008 250); color: oklch(0.985 0.002 240);">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 5 8 12l6.5 7"></path></svg>
         </button>
-        <button onClick="{{ nextSlide }}" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid oklch(0.85 0.006 250); border-radius: 2px; background: oklch(0.985 0.002 240 / 0.86); cursor: pointer; color: oklch(0.28 0.008 250);" style-hover="background: oklch(0.19 0.008 250); border-color: oklch(0.19 0.008 250); color: oklch(0.985 0.002 240);">
+        <button class="fc-hero-arrow" onClick="{{ nextSlide }}" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid oklch(0.85 0.006 250); border-radius: 2px; background: oklch(0.985 0.002 240 / 0.86); cursor: pointer; color: oklch(0.28 0.008 250);" style-hover="background: oklch(0.19 0.008 250); border-color: oklch(0.19 0.008 250); color: oklch(0.985 0.002 240);">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9.5 5 16 12l-6.5 7"></path></svg>
         </button>
       </div>
 
-      <div style="position: absolute; left: clamp(32px, 5.4vw, 76px); bottom: 28px; display: flex; align-items: center; gap: 8px; z-index: 5;">
+      <div class="fc-hero-dots" style="position: absolute; left: clamp(32px, 5.4vw, 76px); bottom: 28px; display: flex; align-items: center; gap: 8px; z-index: 5;">
         <sc-for list="{{ dots }}" as="dot" hint-placeholder-count="3">
           <button onClick="{{ dot.go }}" style="width: {{ dot.width }}; height: 3px; border: 0; padding: 0; background: {{ dot.bg }}; cursor: pointer; transition: width 400ms, background 400ms;"></button>
         </sc-for>
@@ -70,8 +71,8 @@
     </div>
   </section>
 
-  <section style="max-width: 1400px; margin: 0 auto; padding: 24px clamp(16px, 3.5vw, 40px) 0;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 0; border-top: 1px solid oklch(0.88 0.006 250);">
+  <section class="fc-trust-section" style="max-width: 1400px; margin: 0 auto; padding: 24px clamp(16px, 3.5vw, 40px) 0;">
+    <div class="fc-trust-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 0; border-top: 1px solid oklch(0.88 0.006 250);">
       <sc-for list="{{ trustBar }}" as="t" hint-placeholder-count="4">
         <div style="display: flex; flex-direction: column; gap: 5px; padding: 18px 26px 18px 0; border-top: 1px solid oklch(0.94 0.004 250); margin-top: -1px;">
           <span style="font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: oklch(0.40 0.105 262);">{{ t.label }}</span>
@@ -81,17 +82,17 @@
     </div>
   </section>
 
-  <section style="max-width: 1400px; margin: 0 auto; padding: 52px clamp(16px, 3.5vw, 40px) 0;">
-    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 26px; border-bottom: 1px solid oklch(0.9 0.004 250); margin-bottom: 32px; flex-wrap: wrap;">
+  <section class="fc-section" style="max-width: 1400px; margin: 0 auto; padding: 52px clamp(16px, 3.5vw, 40px) 0;">
+    <div class="fc-section-head" style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 26px; border-bottom: 1px solid oklch(0.9 0.004 250); margin-bottom: 32px; flex-wrap: wrap;">
       <div style="display: flex; flex-direction: column; gap: 10px;">
         <span style="font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: oklch(0.40 0.105 262);">{{ curatedSelection }}</span>
-        <h2 style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 27px; line-height: 1.12; letter-spacing: -0.015em; font-weight: 600;">{{ featuredThisWeek }}</h2>
+        <h2 class="fc-h2" style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 27px; line-height: 1.12; letter-spacing: -0.015em; font-weight: 600;">{{ featuredThisWeek }}</h2>
       </div>
       <a href="Shop.dc.html" style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; letter-spacing: 0; color: oklch(0.4 0.008 250); padding-bottom: 4px;" style-hover="color: oklch(0.40 0.105 262);">{{ viewFullCatalogue }}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h15M13 6l6 6-6 6"></path></svg>
       </a>
     </div>
-    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px;">
+    <div class="fc-pgrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px;">
       <sc-for list="{{ featured }}" as="p" hint-placeholder-count="4">
         <dc-import name="ProductCard" cat="{{ p.cat }}" hint-size="100%,404px"></dc-import>
       </sc-for>
@@ -99,13 +100,13 @@
   </section>
 
   <sc-if value="{{ voteLive }}" hint-placeholder-val="{{ false }}">
-  <section style="max-width: 1400px; margin: 0 auto; padding: 52px clamp(16px, 3.5vw, 40px) 0;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); width: 100%; min-height: 470px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250); border-radius: 2px; overflow: hidden;">
-      <div style="display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 1.7vw, 22px); padding: clamp(28px, 3.6vw, 56px);">
+  <section class="fc-section" style="max-width: 1400px; margin: 0 auto; padding: 52px clamp(16px, 3.5vw, 40px) 0;">
+    <div class="fc-vote-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); width: 100%; min-height: 470px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250); border-radius: 2px; overflow: hidden;">
+      <div class="fc-vote-copy" style="display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 1.7vw, 22px); padding: clamp(28px, 3.6vw, 56px);">
         <span style="display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: oklch(0.40 0.105 262);">
           {{ voteEyebrow }}
         </span>
-        <h2 style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: clamp(26px, 2.6vw, 36px); line-height: 1.02; letter-spacing: -0.02em; font-weight: 600; text-wrap: balance;">{{ voteTitle }}</h2>
+        <h2 class="fc-h2" style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: clamp(26px, 2.6vw, 36px); line-height: 1.02; letter-spacing: -0.02em; font-weight: 600; text-wrap: balance;">{{ voteTitle }}</h2>
         <p style="margin: 0; max-width: 48ch; font-size: clamp(13px, 1.05vw, 15px); line-height: 1.65; color: oklch(0.44 0.008 250); text-wrap: pretty;">{{ voteBody }}</p>
 
         <div style="display: flex; flex-direction: column; gap: 9px; max-width: 440px; margin-top: 2px;">
@@ -128,39 +129,39 @@
           <a href="Promotions.dc.html" style="display: flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 2px; border: 1px solid oklch(0.82 0.006 250); font-size: 13px; font-weight: 500; letter-spacing: 0; color: oklch(0.3 0.008 250);" style-hover="border-color: oklch(0.19 0.008 250); background: oklch(0.972 0.003 240);">{{ voteCta2 }}</a>
         </div>
       </div>
-      <div style="position: relative; border-left: 1px solid oklch(0.9 0.004 250); min-height: 320px; background-color: oklch(0.95 0.004 250); background-image: {{ voteImage }}; background-size: cover; background-position: center;"></div>
+      <div class="fc-vote-image" style="position: relative; border-left: 1px solid oklch(0.9 0.004 250); min-height: 320px; background-color: oklch(0.95 0.004 250); background-image: {{ voteImage }}; background-size: cover; background-position: center;"></div>
     </div>
   </section>
   </sc-if>
 
-  <section style="max-width: 1400px; margin: 0 auto; padding: 52px clamp(16px, 3.5vw, 40px) 0;">
-    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 26px; border-bottom: 1px solid oklch(0.9 0.004 250); margin-bottom: 32px; flex-wrap: wrap;">
+  <section class="fc-section" style="max-width: 1400px; margin: 0 auto; padding: 52px clamp(16px, 3.5vw, 40px) 0;">
+    <div class="fc-section-head" style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 26px; border-bottom: 1px solid oklch(0.9 0.004 250); margin-bottom: 32px; flex-wrap: wrap;">
       <div style="display: flex; flex-direction: column; gap: 10px;">
         <span style="font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: oklch(0.40 0.105 262);">{{ inStockShipsToday }}</span>
-        <h2 style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 27px; line-height: 1.12; letter-spacing: -0.015em; font-weight: 600;">{{ movingFastest }}</h2>
+        <h2 class="fc-h2" style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 27px; line-height: 1.12; letter-spacing: -0.015em; font-weight: 600;">{{ movingFastest }}</h2>
       </div>
       <a href="Shop.dc.html" style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; letter-spacing: 0; color: oklch(0.4 0.008 250); padding-bottom: 4px;" style-hover="color: oklch(0.40 0.105 262);">{{ seeAllCompounds }}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h15M13 6l6 6-6 6"></path></svg>
       </a>
     </div>
-    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 16px;">
+    <div class="fc-pgrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 16px;">
       <sc-for list="{{ lineup }}" as="p" hint-placeholder-count="5">
         <dc-import name="ProductCard" cat="{{ p.cat }}" hint-size="100%,404px"></dc-import>
       </sc-for>
     </div>
   </section>
 
-  <section style="max-width: 1400px; margin: 0 auto; padding: 52px clamp(16px, 3.5vw, 40px) 0;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; width: 100%;">
+  <section class="fc-section" style="max-width: 1400px; margin: 0 auto; padding: 52px clamp(16px, 3.5vw, 40px) 0;">
+    <div class="fc-community-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; width: 100%;">
 
-      <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: clamp(26px, 2.6vw, 40px); background: oklch(0.19 0.008 250); border-radius: 2px; color: oklch(0.972 0.003 240);">
+      <div class="fc-community-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: clamp(26px, 2.6vw, 40px); background: oklch(0.19 0.008 250); border-radius: 2px; color: oklch(0.972 0.003 240);">
         <div style="display: flex; flex-direction: column; gap: 14px;">
           <span style="font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: oklch(0.76 0.07 262);">{{ joinCommunity }}</span>
           <h3 style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: clamp(24px, 2.3vw, 32px); line-height: 1.03; letter-spacing: -0.02em; font-weight: 600; text-wrap: balance;">{{ communityTitle }}</h3>
           <p style="margin: 0; max-width: 42ch; font-size: 13.5px; line-height: 1.65; color: oklch(0.78 0.006 250); text-wrap: pretty;">{{ communityBody }}</p>
         </div>
         <div style="display: flex; flex-direction: column; gap: 14px;">
-          <div style="display: flex; gap: 8px;">
+          <div class="fc-community-form" style="display: flex; gap: 8px;">
             <input type="email" value="{{ email }}" onChange="{{ setEmail }}" placeholder="{{ emailPlaceholder }}" style="flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 1px solid oklch(0.36 0.008 250); border-radius: 2px; background: oklch(0.24 0.008 250); color: oklch(0.972 0.003 240); font-size: 13.5px; outline: none;" style-focus="border-color: oklch(0.76 0.07 262); background: oklch(0.27 0.008 250);" />
             <button onClick="{{ subscribe }}" style="height: 44px; padding: 0 22px; border: 0; border-radius: 2px; background: oklch(0.972 0.003 240); color: oklch(0.19 0.008 250); font-family: inherit; font-size: 13px; font-weight: 500; letter-spacing: 0; cursor: pointer; white-space: nowrap;" style-hover="background: oklch(0.40 0.105 262); color: oklch(0.985 0.002 240);">{{ subLabel }}</button>
           </div>
@@ -174,14 +175,14 @@
     </div>
   </section>
 
-  <section style="max-width: 1400px; margin: 0 auto; padding: 52px clamp(16px, 3.5vw, 40px) 68px;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); width: 100%; min-height: 520px; border-top: 1px solid oklch(0.88 0.006 250); border-bottom: 1px solid oklch(0.88 0.006 250);">
-      <div style="position: relative; min-height: 320px; margin-right: clamp(28px, 3.6vw, 56px); background-color: oklch(0.95 0.004 250); background-image: {{ communityImage }}; background-size: cover; background-position: center;"></div>
-      <div style="display: flex; flex-direction: column; justify-content: center; gap: clamp(16px, 1.8vw, 24px); padding: clamp(28px, 3.6vw, 56px) 0;">
+  <section class="fc-section-last" style="max-width: 1400px; margin: 0 auto; padding: 52px clamp(16px, 3.5vw, 40px) 68px;">
+    <div class="fc-discounts-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); width: 100%; min-height: 520px; border-top: 1px solid oklch(0.88 0.006 250); border-bottom: 1px solid oklch(0.88 0.006 250);">
+      <div class="fc-discounts-image" style="position: relative; min-height: 320px; margin-right: clamp(28px, 3.6vw, 56px); background-color: oklch(0.95 0.004 250); background-image: {{ communityImage }}; background-size: cover; background-position: center;"></div>
+      <div class="fc-discounts-copy" style="display: flex; flex-direction: column; justify-content: center; gap: clamp(16px, 1.8vw, 24px); padding: clamp(28px, 3.6vw, 56px) 0;">
         <span style="display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: oklch(0.40 0.105 262);">
           {{ everyDiscountInOrder }}
         </span>
-        <h2 style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: clamp(26px, 2.6vw, 36px); line-height: 1.02; letter-spacing: -0.02em; font-weight: 600; text-wrap: balance;">{{ discountsTitle }}</h2>
+        <h2 class="fc-h2" style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: clamp(26px, 2.6vw, 36px); line-height: 1.02; letter-spacing: -0.02em; font-weight: 600; text-wrap: balance;">{{ discountsTitle }}</h2>
         <p style="margin: 0; max-width: 50ch; font-size: clamp(13px, 1.05vw, 15px); line-height: 1.65; color: oklch(0.44 0.008 250); text-wrap: pretty;">{{ discountsBody }}</p>
         <div style="display: flex; flex-direction: column; gap: 0; margin-top: 4px; border-top: 1px solid oklch(0.9 0.004 250);">
           <sc-for list="{{ discountLines }}" as="l" hint-placeholder-count="4">

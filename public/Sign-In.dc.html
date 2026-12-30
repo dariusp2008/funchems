@@ -2,7 +2,8 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="./mobile.css" />
 <script src="./support.js"></script>
 </head>
 <body>
@@ -26,12 +27,12 @@
 
   <dc-import name="StoreChrome" active="" hint-size="100%,222px"></dc-import>
 
-  <section style="max-width: 1400px; margin: 0 auto; padding: 44px clamp(16px, 3.5vw, 40px) 72px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start;">
+  <section class="fc-signin-layout" style="max-width: 1400px; margin: 0 auto; padding: 44px clamp(16px, 3.5vw, 40px) 72px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start;">
 
-    <div style="flex: 1 1 420px; min-width: 0; max-width: 520px; display: flex; flex-direction: column; gap: 22px; padding: 32px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
+    <div class="fc-signin-card" style="flex: 1 1 420px; min-width: 0; max-width: 520px; display: flex; flex-direction: column; gap: 22px; padding: 32px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
       <div style="display: flex; gap: 2px; padding: 3px; background: oklch(0.96 0.003 240); border: 1px solid oklch(0.91 0.004 250);">
         <sc-for list="{{ modes }}" as="m" hint-placeholder-count="3">
-          <button onClick="{{ m.pick }}" style="flex: 1; height: 36px; border: 0; background: {{ m.bg }}; color: {{ m.color }}; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500;">{{ m.label }}</button>
+          <button class="fc-modebtn" onClick="{{ m.pick }}" style="flex: 1; height: 36px; border: 0; background: {{ m.bg }}; color: {{ m.color }}; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500;">{{ m.label }}</button>
         </sc-for>
       </div>
 

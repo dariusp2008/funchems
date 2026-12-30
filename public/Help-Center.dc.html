@@ -2,7 +2,8 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="./mobile.css" />
 <script src="./support.js"></script>
 </head>
 <body>
@@ -26,16 +27,16 @@
 
   <dc-import name="StoreChrome" active="n6" hint-size="100%,222px"></dc-import>
 
-  <section style="max-width: 1400px; margin: 0 auto; padding: 56px clamp(16px, 3.5vw, 40px) 0;">
+  <section class="fc-help-head" style="max-width: 1400px; margin: 0 auto; padding: 56px clamp(16px, 3.5vw, 40px) 0;">
     <div style="display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center;">
-      <h1 style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 52px; line-height: 1; letter-spacing: -0.025em; font-weight: 600;">{{ heading }}</h1>
+      <h1 class="fc-help-title" style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 52px; line-height: 1; letter-spacing: -0.025em; font-weight: 600;">{{ heading }}</h1>
     </div>
   </section>
 
-  <section style="max-width: 1400px; margin: 0 auto; padding: 48px clamp(16px, 3.5vw, 40px) 0;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
+  <section class="fc-section" style="max-width: 1400px; margin: 0 auto; padding: 48px clamp(16px, 3.5vw, 40px) 0;">
+    <div class="fc-help-topics" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
       <sc-for list="{{ topics }}" as="t" hint-placeholder-count="4">
-        <button onClick="{{ t.pick }}" style="display: flex; flex-direction: column; gap: 10px; padding: 26px; background: oklch(0.985 0.002 240); border: 1px solid {{ t.border }}; border-radius: 2px; cursor: pointer; font-family: inherit; text-align: left;" style-hover="border-color: oklch(0.40 0.105 262);">
+        <button class="fc-help-topic" onClick="{{ t.pick }}" style="display: flex; flex-direction: column; gap: 10px; padding: 26px; background: oklch(0.985 0.002 240); border: 1px solid {{ t.border }}; border-radius: 2px; cursor: pointer; font-family: inherit; text-align: left;" style-hover="border-color: oklch(0.40 0.105 262);">
           <span style="font-size: 17px; font-weight: 500; letter-spacing: -0.01em; color: oklch(0.19 0.008 250);">{{ t.title }}</span>
           <span style="font-size: 13px; line-height: 1.55; color: oklch(0.5 0.008 250); text-wrap: pretty;">{{ t.body }}</span>
         </button>
@@ -43,29 +44,29 @@
     </div>
   </section>
 
-  <section style="max-width: 1400px; margin: 0 auto; padding: 52px clamp(16px, 3.5vw, 40px) 0;">
-    <div style="display: flex; flex-wrap: wrap; gap: 56px; align-items: start;">
-      <div style="flex: 0 1 300px; min-width: 240px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 24px;">
+  <section class="fc-section" style="max-width: 1400px; margin: 0 auto; padding: 52px clamp(16px, 3.5vw, 40px) 0;">
+    <div class="fc-help-layout" style="display: flex; flex-wrap: wrap; gap: 56px; align-items: start;">
+      <div class="fc-help-side" style="flex: 0 1 300px; min-width: 240px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 24px;">
         <h2 style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 34px; line-height: 1.05; letter-spacing: -0.02em; font-weight: 600;">{{ faqHeading }}</h2>
         <p style="margin: 0; font-size: 13.5px; line-height: 1.6; color: oklch(0.48 0.008 250); text-wrap: pretty;">{{ sidebarNote }}</p>
         <button onClick="{{ toggleContact }}" style="display: flex; align-items: center; align-self: flex-start; height: 42px; padding: 0 20px; margin-top: 6px; border: 1px solid oklch(0.19 0.008 250); border-radius: 2px; background: transparent; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500; letter-spacing: 0; color: oklch(0.19 0.008 250);" style-hover="background: oklch(0.19 0.008 250); color: oklch(0.985 0.002 240);">{{ contactLabel }}</button>
       </div>
 
-      <div style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 24px;">
+      <div class="fc-help-main" style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 24px;">
         <div style="display: flex; flex-direction: column; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
-          <div style="display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid oklch(0.93 0.004 250);">
+          <div class="fc-chat-head" style="display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid oklch(0.93 0.004 250);">
             <span style="width: 8px; height: 8px; border-radius: 50%; background: {{ chatDot }}; display: block; flex: none;"></span>
             <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
               <span style="font-size: 14.5px; font-weight: 600;">{{ chatTitle }}</span>
               <span style="font-size: 12.5px; color: oklch(0.53 0.008 250);">{{ chatStatus }}</span>
             </span>
-            <span style="margin-left: auto; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11.5px; color: oklch(0.55 0.008 250);">{{ chatHandle }}</span>
+            <span class="fc-chat-handle" style="margin-left: auto; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11.5px; color: oklch(0.55 0.008 250);">{{ chatHandle }}</span>
           </div>
 
-          <div style="display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; max-height: 340px; overflow-y: auto;">
+          <div class="fc-chat-log" style="display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; max-height: 340px; overflow-y: auto;">
             <sc-for list="{{ chatLog }}" as="m" hint-placeholder-count="2">
-              <div style="display: flex; flex-direction: column; gap: 4px; align-self: {{ m.align }}; max-width: 78%;">
-                <span style="padding: 11px 14px; border: 1px solid {{ m.border }}; border-radius: 2px; background: {{ m.bg }}; color: {{ m.color }}; font-size: 13.5px; line-height: 1.55;">{{ m.text }}</span>
+              <div class="fc-chat-msg" style="display: flex; flex-direction: column; gap: 4px; align-self: {{ m.align }}; max-width: 78%;">
+                <span class="fc-chat-bubble" style="padding: 11px 14px; border: 1px solid {{ m.border }}; border-radius: 2px; background: {{ m.bg }}; color: {{ m.color }}; font-size: 13.5px; line-height: 1.55;">{{ m.text }}</span>
                 <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; color: oklch(0.6 0.006 250); align-self: {{ m.align }};">{{ m.meta }}</span>
               </div>
             </sc-for>
@@ -74,17 +75,17 @@
             </sc-if>
           </div>
 
-          <div style="display: flex; gap: 8px; padding: 14px 20px; border-top: 1px solid oklch(0.93 0.004 250); flex-wrap: wrap;">
-            <input type="text" value="{{ chatDraft }}" onChange="{{ setChatDraft }}" onKeyDown="{{ chatKey }}" placeholder="{{ chatPlaceholder }}" style="flex: 1 1 200px; min-width: 0; height: 44px; padding: 0 13px; border: 1px solid oklch(0.88 0.004 250); border-radius: 2px; background: oklch(0.972 0.003 240); font-family: inherit; font-size: 13.5px; outline: none;" style-focus="border-color: oklch(0.40 0.105 262); background: oklch(0.985 0.002 240);">
-            <button onClick="{{ sendChat }}" style="height: 44px; padding: 0 22px; border: 0; border-radius: 2px; background: oklch(0.19 0.008 250); color: oklch(0.985 0.002 240); cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500;" style-hover="background: oklch(0.40 0.105 262);">{{ chatSendLabel }}</button>
+          <div class="fc-chat-inputrow" style="display: flex; gap: 8px; padding: 14px 20px; border-top: 1px solid oklch(0.93 0.004 250); flex-wrap: wrap;">
+            <input class="fc-chat-input" type="text" value="{{ chatDraft }}" onChange="{{ setChatDraft }}" onKeyDown="{{ chatKey }}" placeholder="{{ chatPlaceholder }}" style="flex: 1 1 200px; min-width: 0; height: 44px; padding: 0 13px; border: 1px solid oklch(0.88 0.004 250); border-radius: 2px; background: oklch(0.972 0.003 240); font-family: inherit; font-size: 13.5px; outline: none;" style-focus="border-color: oklch(0.40 0.105 262); background: oklch(0.985 0.002 240);">
+            <button class="fc-chat-send" onClick="{{ sendChat }}" style="height: 44px; padding: 0 22px; border: 0; border-radius: 2px; background: oklch(0.19 0.008 250); color: oklch(0.985 0.002 240); cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500;" style-hover="background: oklch(0.40 0.105 262);">{{ chatSendLabel }}</button>
           </div>
           <sc-if value="{{ hasChatNote }}" hint-placeholder-val="{{ false }}">
-            <span style="padding: 0 20px 16px; font-size: 12.5px; color: {{ chatNoteColor }};">{{ chatNote }}</span>
+            <span class="fc-chat-note" style="padding: 0 20px 16px; font-size: 12.5px; color: {{ chatNoteColor }};">{{ chatNote }}</span>
           </sc-if>
         </div>
 
         <sc-if value="{{ contactOpen }}" hint-placeholder-val="{{ false }}">
-          <div style="display: flex; flex-direction: column; gap: 16px; padding: 26px 28px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.86 0.006 250); border-radius: 2px;">
+          <div class="fc-contact-form" style="display: flex; flex-direction: column; gap: 16px; padding: 26px 28px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.86 0.006 250); border-radius: 2px;">
             <span style="font-family: Archivo, Helvetica, sans-serif; font-size: 24px;">{{ contactTitle }}</span>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
               <sc-for list="{{ contactFields }}" as="f" hint-placeholder-count="2">
@@ -108,12 +109,12 @@
         <div style="display: flex; flex-direction: column; border-top: 1px solid oklch(0.9 0.004 250);">
           <sc-for list="{{ faqs }}" as="f" hint-placeholder-count="7">
             <div style="border-bottom: 1px solid oklch(0.9 0.004 250);">
-              <button onClick="{{ f.toggle }}" style="display: grid; grid-template-columns: minmax(0, 1fr) 20px; gap: 20px; align-items: center; width: 100%; padding: 22px 0; border: 0; background: transparent; cursor: pointer; text-align: left; font-family: inherit;" style-hover="color: oklch(0.40 0.105 262);">
-                <span style="font-size: 16px; font-weight: 500; letter-spacing: -0.005em; color: {{ f.color }};">{{ f.q }}</span>
+              <button class="fc-faq-q" onClick="{{ f.toggle }}" style="display: grid; grid-template-columns: minmax(0, 1fr) 20px; gap: 20px; align-items: center; width: 100%; padding: 22px 0; border: 0; background: transparent; cursor: pointer; text-align: left; font-family: inherit;" style-hover="color: oklch(0.40 0.105 262);">
+                <span class="fc-faq-qtext" style="font-size: 16px; font-weight: 500; letter-spacing: -0.005em; color: {{ f.color }};">{{ f.q }}</span>
                 <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 16px; color: oklch(0.55 0.008 250); text-align: right;">{{ f.sign }}</span>
               </button>
               <sc-if value="{{ f.open }}" hint-placeholder-val="{{ false }}">
-                <p style="margin: 0; padding: 0 60px 24px 0; max-width: 76ch; font-size: 14px; line-height: 1.7; color: oklch(0.42 0.008 250); text-wrap: pretty;">{{ f.a }}</p>
+                <p class="fc-faq-a" style="margin: 0; padding: 0 60px 24px 0; max-width: 76ch; font-size: 14px; line-height: 1.7; color: oklch(0.42 0.008 250); text-wrap: pretty;">{{ f.a }}</p>
               </sc-if>
             </div>
           </sc-for>
@@ -128,10 +129,10 @@
     </div>
   </section>
 
-  <section style="max-width: 1400px; margin: 0 auto; padding: 52px clamp(16px, 3.5vw, 40px) 68px;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+  <section class="fc-section-last" style="max-width: 1400px; margin: 0 auto; padding: 52px clamp(16px, 3.5vw, 40px) 68px;">
+    <div class="fc-help-channels" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
       <sc-for list="{{ channels }}" as="c" hint-placeholder-count="3">
-        <div style="display: flex; flex-direction: column; gap: 10px; padding: 28px; border: 1px solid oklch(0.9 0.004 250); border-radius: 2px; background: oklch(0.985 0.002 240);">
+        <div class="fc-help-channel" style="display: flex; flex-direction: column; gap: 10px; padding: 28px; border: 1px solid oklch(0.9 0.004 250); border-radius: 2px; background: oklch(0.985 0.002 240);">
           <span style="font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: oklch(0.55 0.008 250);">{{ c.label }}</span>
           <span style="font-size: 17px; font-weight: 500;">{{ c.value }}</span>
           <span style="font-size: 13px; line-height: 1.5; color: oklch(0.5 0.008 250);">{{ c.note }}</span>
