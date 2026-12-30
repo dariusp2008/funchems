@@ -254,6 +254,9 @@ const STR = {
   },
 };
 
+const CHAT_SESSION_KEY = "funchems_help_chat_session";
+const CHAT_SESSION_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 class Component extends DCLogic {
   state = {
     open: 0, query: "", topic: null, contactOpen: false,
@@ -261,48 +264,89 @@ class Component extends DCLogic {
     chatDraft: "", chatLog: [], chatSending: false, chatNote: "", chatNoteOk: false, chatOnline: true,
   };
 
+  chatSessionId() {
+    if (this._chatSessionId) return this._chatSessionId;
+    let id = null;
+    try { id = window.sessionStorage.getItem(CHAT_SESSION_KEY); } catch (e) {}
+    if (!id || !CHAT_SESSION_RE.test(id)) {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        id = window.crypto.randomUUID();
+      } else {
+        id = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+          const r = Math.floor(Math.random() * 16);
+          return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+        });
+      }
+      try { window.sessionStorage.setItem(CHAT_SESSION_KEY, id); } catch (e) {}
+    }
+    this._chatSessionId = id.toLowerCase();
+    return this._chatSessionId;
+  }
+
+  chatEntry(m) {
+    return {
+      id: m.id,
+      from: m.from_role === "visitor" ? "you" : "support",
+      text: m.text,
+      at: new Date(m.created_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
+    };
+  }
+
   async sendChatMessage(text) {
+    const clean = String(text || "").trim();
+    if (!clean || this.state.chatSending) return;
     const db = window.Funchems;
     const L = (k) => db.t(STR, k);
-    const stamp = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-    this.setState((s) => ({
-      chatLog: s.chatLog.concat([{ from: "you", text, at: stamp }]),
-      chatDraft: "", chatSending: true, chatNote: "",
-    }));
+    const sessionId = this.chatSessionId();
+    this.setState({ chatSending: true, chatNote: "" });
     try {
       const res = await fetch("/api/help-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
+        cache: "no-store",
+        body: JSON.stringify({ text: clean, sessionId }),
       });
       const json = await res.json();
-      if (!json.ok) throw new Error(json.error || "send failed");
-      this.setState({ chatSending: false, chatNoteOk: true, chatNote: L("chatNoteDelivered") });
-      this.refreshChat();
+      if (!json.ok || !json.message) throw new Error(json.error || "send failed");
+      if (this.unmounted) return;
+      // Invalidate any poll started before this message was saved so a late
+      // response cannot overwrite the confirmed bubble.
+      this.chatRefreshSeq = (this.chatRefreshSeq || 0) + 1;
+      const entry = this.chatEntry(json.message);
+      this.setState((s) => ({
+        chatLog: s.chatLog.some((m) => m.id === entry.id) ? s.chatLog : s.chatLog.concat([entry]),
+        chatDraft: s.chatDraft.trim() === clean ? "" : s.chatDraft,
+        chatSending: false, chatNoteOk: true, chatNote: L("chatNoteDelivered"),
+      }));
     } catch (e) {
-      this.setState({ chatSending: false, chatNoteOk: false, chatNote: L("chatNoteFailed") });
+      if (!this.unmounted) this.setState({ chatSending: false, chatNoteOk: false, chatNote: L("chatNoteFailed") });
     }
   }
 
   async refreshChat() {
+    const sessionId = this.chatSessionId();
+    const seq = (this.chatRefreshSeq || 0) + 1;
+    this.chatRefreshSeq = seq;
     try {
-      const res = await fetch("/api/help-chat");
+      const res = await fetch("/api/help-chat", {
+        headers: { "x-help-chat-session": sessionId },
+        cache: "no-store",
+      });
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || "fetch failed");
+      if (this.unmounted || seq !== this.chatRefreshSeq) return;
       this.setState({
         chatOnline: true,
-        chatLog: json.messages.map((m) => ({
-          from: m.from_role === "visitor" ? "you" : "support",
-          text: m.text,
-          at: new Date(m.created_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
-        })),
+        chatLog: (json.messages || []).map((m) => this.chatEntry(m)),
       });
     } catch (e) {
-      this.setState({ chatOnline: false });
+      if (!this.unmounted && seq === this.chatRefreshSeq) this.setState({ chatOnline: false });
     }
   }
 
   componentDidMount() {
+    this.unmounted = false;
+    this.chatSessionId();
     const bind = () => {
       this.unsub = window.Funchems.subscribe(() => this.forceUpdate());
       this.forceUpdate();
@@ -313,6 +357,8 @@ class Component extends DCLogic {
     else this.poll = setInterval(() => { if (window.Funchems) { clearInterval(this.poll); bind(); } }, 60);
   }
   componentWillUnmount() {
+    this.unmounted = true;
+    this.chatRefreshSeq = (this.chatRefreshSeq || 0) + 1;
     if (this.unsub) this.unsub();
     if (this.poll) clearInterval(this.poll);
     if (this.chatTimer) clearInterval(this.chatTimer);
@@ -410,8 +456,8 @@ class Component extends DCLogic {
       })),
       chatDraft: this.state.chatDraft,
       setChatDraft: (e) => this.setState({ chatDraft: e.target.value }),
-      chatKey: (e) => { if (e.key === "Enter" && this.state.chatDraft.trim()) this.sendChatMessage(this.state.chatDraft.trim()); },
-      sendChat: () => { if (this.state.chatDraft.trim()) this.sendChatMessage(this.state.chatDraft.trim()); },
+      chatKey: (e) => { if (e.key === "Enter" && !this.state.chatSending && this.state.chatDraft.trim()) this.sendChatMessage(this.state.chatDraft.trim()); },
+      sendChat: () => { if (!this.state.chatSending && this.state.chatDraft.trim()) this.sendChatMessage(this.state.chatDraft.trim()); },
       chatSendLabel: this.state.chatSending ? L("chatSendingLabel") : L("chatSendLabel"),
       hasChatNote: Boolean(this.state.chatNote),
       chatNote: this.state.chatNote,

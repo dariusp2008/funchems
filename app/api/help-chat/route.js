@@ -1,61 +1,87 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
-import { sendHelpMessage, pullHelpMessages } from "@/lib/telegram";
+import { sendHelpMessage } from "@/lib/telegram";
 
-// Backs the help-page chat widget. The relay bot's token lives only in
-// server env vars — the browser talks to this route, never to the bot API
-// directly, and never sees "Telegram" anywhere in the response.
-export async function GET() {
-  const admin = supabaseAdmin();
+export const dynamic = "force-dynamic";
 
-  const { data: last } = await admin
-    .from("help_chat_messages")
-    .select("update_id")
-    .not("update_id", "is", null)
-    .order("update_id", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+// Backs the help-page chat widget. Each tab owns a random session_id stored in
+// sessionStorage; rows from before per-session isolation have session_id NULL
+// and are never returned. Support replies arrive via the Telegram webhook.
+const NO_STORE = { "Cache-Control": "private, no-store" };
+const SESSION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_MESSAGE_LENGTH = 3500;
 
-  try {
-    const { rows } = await pullHelpMessages(last ? last.update_id + 1 : undefined);
-    if (rows.length) {
-      await admin.from("help_chat_messages").upsert(
-        rows.map((r) => ({ update_id: r.updateId, from_role: "support", text: r.text, created_at: r.createdAt })),
-        { onConflict: "update_id" }
-      );
-    }
-  } catch (e) {
-    // keep the panel usable if the relay is briefly unreachable
+function validSessionId(value) {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return SESSION_ID_RE.test(trimmed) ? trimmed.toLowerCase() : null;
+}
+
+export async function GET(request) {
+  const sessionId = validSessionId(request.headers.get("x-help-chat-session"));
+
+  // Returning an empty log (rather than an error) also clears old global logs
+  // still held in memory by browser tabs running the pre-isolation script.
+  if (!sessionId) {
+    return NextResponse.json({ ok: true, messages: [] }, { headers: NO_STORE });
   }
 
-  const { data, error } = await admin
+  const { data, error } = await supabaseAdmin()
     .from("help_chat_messages")
     .select("id,from_role,text,created_at")
-    .order("id", { ascending: true })
+    .eq("session_id", sessionId)
+    .order("id", { ascending: false })
     .limit(100);
-  if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
 
-  return NextResponse.json({ ok: true, messages: data || [] });
+  if (error) {
+    return NextResponse.json({ ok: false, error: error.message }, { status: 500, headers: NO_STORE });
+  }
+
+  return NextResponse.json(
+    { ok: true, messages: (data || []).reverse() },
+    { headers: NO_STORE }
+  );
 }
 
 export async function POST(request) {
   const body = await request.json().catch(() => ({}));
-  const text = String(body.text || "").trim();
-  if (!text) return NextResponse.json({ ok: false, error: "empty message" }, { status: 400 });
+  const sessionId = validSessionId(body && body.sessionId);
+  const text = typeof (body && body.text) === "string" ? body.text.trim() : "";
 
+  if (!sessionId) {
+    return NextResponse.json({ ok: false, error: "invalid session" }, { status: 400, headers: NO_STORE });
+  }
+  if (!text) {
+    return NextResponse.json({ ok: false, error: "empty message" }, { status: 400, headers: NO_STORE });
+  }
+  if (text.length > MAX_MESSAGE_LENGTH) {
+    return NextResponse.json({ ok: false, error: "message too long" }, { status: 400, headers: NO_STORE });
+  }
+
+  let sent;
   try {
-    await sendHelpMessage(text);
+    sent = await sendHelpMessage(text, sessionId);
   } catch (e) {
-    return NextResponse.json({ ok: false, error: "delivery failed" }, { status: 502 });
+    console.error("help chat delivery failed", e);
+    return NextResponse.json({ ok: false, error: "delivery failed" }, { status: 502, headers: NO_STORE });
   }
 
   const admin = supabaseAdmin();
   const { data, error } = await admin
     .from("help_chat_messages")
-    .insert({ from_role: "visitor", text })
+    .insert({
+      session_id: sessionId,
+      from_role: "visitor",
+      text,
+      telegram_chat_id: String(sent.chat.id),
+      telegram_message_id: sent.message_id,
+    })
     .select("id,from_role,text,created_at")
     .single();
-  if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
 
-  return NextResponse.json({ ok: true, message: data });
+  if (error) {
+    return NextResponse.json({ ok: false, error: error.message }, { status: 500, headers: NO_STORE });
+  }
+
+  return NextResponse.json({ ok: true, message: data }, { headers: NO_STORE });
 }

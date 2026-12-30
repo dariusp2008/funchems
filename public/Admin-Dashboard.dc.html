@@ -1515,7 +1515,7 @@ class Component extends DCLogic {
           ],
         },
         {
-          title: "Telegram live chat", subtitle: "The Help Center chat panel talks to a bot. Create one with @BotFather, add it to your support channel as an admin, and paste the token and channel id here.", isDb: false,
+          title: "Telegram live chat", subtitle: "The Help Center chat panel talks to a bot. Create one with @BotFather, add it to your support channel as an admin, and paste the token and channel id here. Support agents must use Telegram Reply on a visitor's message so only that visitor receives the answer.", isDb: false,
           fields: [
             tgSetting("enabled", "Live chat", "Show the chat panel on the Help Center page.", { toggle: true, onLabel: "Shown", offLabel: "Hidden" }),
             tgSetting("botToken", "Bot token", "From @BotFather, e.g. 8123456789:AAH...", { placeholder: "8123456789:AAH..." }),

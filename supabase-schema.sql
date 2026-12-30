@@ -66,11 +66,16 @@ create table content (
 );
 create table help_chat_messages (
   id bigserial primary key,
-  update_id bigint unique,               -- set for rows pulled from the relay bot, null for visitor-sent rows
+  update_id bigint unique,               -- Telegram update_id for support replies (dedupes webhook retries), null for visitor rows
+  session_id uuid,                       -- per-tab browser session; legacy rows are null and never served
   from_role text not null,               -- visitor | support
   text text not null,
+  telegram_chat_id text,                 -- Telegram chat containing the message (maps reply chains)
+  telegram_message_id bigint,            -- Telegram message_id for reply_to_message lookups
   created_at timestamptz default now()
 );
+create index help_chat_messages_session_idx on help_chat_messages (session_id, id);
+create index help_chat_messages_telegram_message_idx on help_chat_messages (telegram_chat_id, telegram_message_id);
 
 -- Row level security: public reads only "live" rows; all writes go through
 -- the service role key from a server route, never from the browser.

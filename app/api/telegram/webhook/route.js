@@ -103,6 +103,58 @@ async function handleMessage(msg) {
   }
 }
 
+// Stores a support reply only when it explicitly replies (via Telegram's
+// Reply action) to a message already linked to a browser chat session. Every
+// stored row records its own telegram_message_id, so replies further down the
+// same chain also resolve to that session. Unrelated group chatter is ignored.
+async function handleHelpReply(update) {
+  const msg = update.message;
+  if (!msg || !msg.chat || typeof msg.text !== "string") return;
+
+  const text = msg.text.trim();
+  if (!text || text.startsWith("/")) return;
+  if (msg.from && msg.from.is_bot) return;
+
+  const chatId = String(msg.chat.id);
+  if (!process.env.TELEGRAM_CHAT_ID || chatId !== String(process.env.TELEGRAM_CHAT_ID)) return;
+
+  const topicId = process.env.TELEGRAM_TOPIC_ID || "";
+  if (topicId && String(msg.message_thread_id || "") !== String(topicId)) return;
+
+  const parentMessageId = msg.reply_to_message && msg.reply_to_message.message_id;
+  if (!parentMessageId) return;
+
+  const db = supabaseAdmin();
+  const { data: parents, error: parentError } = await db
+    .from("help_chat_messages")
+    .select("session_id")
+    .eq("telegram_chat_id", chatId)
+    .eq("telegram_message_id", parentMessageId)
+    .not("session_id", "is", null)
+    .limit(1);
+
+  if (parentError) throw new Error(parentError.message);
+  const sessionId = parents && parents[0] && parents[0].session_id;
+  if (!sessionId) return;
+
+  const { error } = await db
+    .from("help_chat_messages")
+    .upsert(
+      {
+        update_id: update.update_id,
+        session_id: sessionId,
+        telegram_chat_id: chatId,
+        telegram_message_id: msg.message_id,
+        from_role: "support",
+        text,
+        created_at: msg.date ? new Date(msg.date * 1000).toISOString() : new Date().toISOString(),
+      },
+      { onConflict: "update_id", ignoreDuplicates: true }
+    );
+
+  if (error) throw new Error(error.message);
+}
+
 async function handleCallback(cq) {
   const chatId = cq.message.chat.id;
   const messageId = cq.message.message_id;
@@ -168,6 +220,16 @@ export async function POST(request) {
     else if (update.callback_query) await handleCallback(update.callback_query);
   } catch (e) {
     console.error("telegram webhook error", e);
+  }
+
+  if (update.message) {
+    try {
+      await handleHelpReply(update);
+    } catch (e) {
+      console.error("help chat webhook error", e);
+      // A non-2xx status asks Telegram to retry instead of losing the reply.
+      return NextResponse.json({ ok: false }, { status: 500 });
+    }
   }
 
   return NextResponse.json({ ok: true });
