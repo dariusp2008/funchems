@@ -30,13 +30,6 @@
     <div style="display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center;">
       <span style="font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: oklch(0.40 0.105 262);">{{ eyebrow }}</span>
       <h1 style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 52px; line-height: 1; letter-spacing: -0.025em; font-weight: 600;">{{ heading }}</h1>
-      <div style="position: relative; width: 100%; max-width: 620px; margin-top: 6px;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="oklch(0.55 0.006 250)" stroke-width="2" style="position: absolute; left: 18px; top: 50%; transform: translateY(-50%);"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg>
-        <input type="text" value="{{ query }}" onChange="{{ setQuery }}" placeholder="{{ searchPlaceholder }}" style="width: 100%; height: 54px; padding: 0 20px 0 46px; border: 1px solid oklch(0.85 0.006 250); border-radius: 2px; background: oklch(0.985 0.002 240); font-size: 14.5px; outline: none;" style-focus="border-color: oklch(0.40 0.105 262);">
-      </div>
-      <sc-if value="{{ hasQuery }}" hint-placeholder-val="{{ false }}">
-        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11.5px; letter-spacing: 0.06em; color: oklch(0.55 0.008 250);">{{ resultLine }}</span>
-      </sc-if>
     </div>
   </section>
 
@@ -44,7 +37,6 @@
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;">
       <sc-for list="{{ topics }}" as="t" hint-placeholder-count="4">
         <button onClick="{{ t.pick }}" style="display: flex; flex-direction: column; gap: 10px; padding: 26px; background: oklch(0.985 0.002 240); border: 1px solid {{ t.border }}; border-radius: 2px; cursor: pointer; font-family: inherit; text-align: left;" style-hover="border-color: oklch(0.40 0.105 262);">
-          <span style="font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: oklch(0.40 0.105 262);">{{ t.count }}</span>
           <span style="font-size: 17px; font-weight: 500; letter-spacing: -0.01em; color: oklch(0.19 0.008 250);">{{ t.title }}</span>
           <span style="font-size: 13px; line-height: 1.55; color: oklch(0.5 0.008 250); text-wrap: pretty;">{{ t.body }}</span>
         </button>
@@ -157,15 +149,12 @@ const STR = {
   en: {
     eyebrow: "Support replies within four hours, 7 days",
     heading: "Help Center",
-    searchPlaceholder: "Search shipping, payment, returns…",
-    resultLine: (n, topicTitle) => n + (n === 1 ? " article" : " articles") + " match" + (topicTitle ? " in " + topicTitle : ""),
     topicShippingTitle: "Shipping & cold chain",
     topicShippingBody: "Dispatch times, packaging, customs, tracking.",
     topicPaymentTitle: "Payment & discounts",
     topicPaymentBody: "Crypto, tiers, invoices, VAT.",
     topicOrdersTitle: "Orders & returns",
     topicOrdersBody: "Changes, breakages, refunds, disputes.",
-    articleCount: (n) => n + (n === 1 ? " article" : " articles"),
     faqHeadingDefault: "Common questions",
     emptyTitle: "Nothing matches that search",
     emptyNote: "Write to support and we will answer directly, and add the article.",
@@ -206,15 +195,12 @@ const STR = {
   nl: {
     eyebrow: "Support reageert binnen vier uur, 7 dagen per week",
     heading: "Helpcentrum",
-    searchPlaceholder: "Zoek verzending, betaling, retourneren…",
-    resultLine: (n, topicTitle) => n + (n === 1 ? " artikel" : " artikelen") + " gevonden" + (topicTitle ? " in " + topicTitle : ""),
     topicShippingTitle: "Verzending & koelketen",
     topicShippingBody: "Verzendtijden, verpakking, douane, tracking.",
     topicPaymentTitle: "Betaling & kortingen",
     topicPaymentBody: "Crypto, kortingsniveaus, facturen, btw.",
     topicOrdersTitle: "Bestellingen & retouren",
     topicOrdersBody: "Wijzigingen, breuk, terugbetalingen, geschillen.",
-    articleCount: (n) => n + (n === 1 ? " artikel" : " artikelen"),
     faqHeadingDefault: "Veelgestelde vragen",
     emptyTitle: "Geen resultaten voor deze zoekopdracht",
     emptyNote: "Stuur support een bericht en we antwoorden direct, en voegen het artikel toe.",
@@ -259,7 +245,7 @@ const CHAT_SESSION_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-
 
 class Component extends DCLogic {
   state = {
-    open: 0, query: "", topic: null, contactOpen: false,
+    open: 0, topic: null, contactOpen: false,
     email: "", order: "", message: "", sent: false, error: false,
     chatDraft: "", chatLog: [], chatSending: false, chatNote: "", chatNoteOk: false, chatOnline: true,
   };
@@ -376,7 +362,6 @@ class Component extends DCLogic {
     if (!db) return { faqs: [], topics: [], channels: [], contactFields: [], chatLog: [] };
     const L = (k) => db.t(STR, k);
     const all = db.data.content.faqs.filter((f) => f.live);
-    const q = this.state.query.trim().toLowerCase();
 
     const groups = [
       { key: "shipping", title: L("topicShippingTitle"), body: L("topicShippingBody") },
@@ -386,13 +371,6 @@ class Component extends DCLogic {
 
     let list = all;
     if (this.state.topic) list = list.filter((f) => this.topicOf(f) === this.state.topic);
-    if (q) {
-      list = list.filter((f) => {
-        const tq = db.tr("faqs", f.id, "q", f.q);
-        const ta = db.tr("faqs", f.id, "a", f.a);
-        return (tq + " " + ta).toLowerCase().includes(q);
-      });
-    }
 
     const cf = (key, label, opts) => {
       const o = opts || {};
@@ -407,17 +385,10 @@ class Component extends DCLogic {
     return {
       eyebrow: L("eyebrow"),
       heading: L("heading"),
-      searchPlaceholder: L("searchPlaceholder"),
-      query: this.state.query,
-      setQuery: (e) => this.setState({ query: e.target.value, open: -1 }),
-      hasQuery: q.length > 0 || Boolean(this.state.topic),
-      resultLine: L("resultLine")(list.length, this.state.topic ? (groups.find((g) => g.key === this.state.topic) || {}).title : ""),
 
       topics: groups.map((g) => {
-        const count = all.filter((f) => this.topicOf(f) === g.key).length;
         const on = this.state.topic === g.key;
         return {
-          count: L("articleCount")(count),
           title: g.title, body: g.body,
           border: on ? "oklch(0.40 0.105 262)" : "oklch(0.9 0.004 250)",
           pick: () => this.setState((s) => ({ topic: s.topic === g.key ? null : g.key, open: 0 })),
