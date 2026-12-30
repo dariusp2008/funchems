@@ -1,8 +1,23 @@
 <!--
-  Supabase "Confirm signup" email template.
-  Paste this into: Supabase dashboard -> Authentication -> Emails -> Templates -> Confirm signup.
-  Supabase variables used: {{ .ConfirmationURL }}
+  Supabase "Confirm signup" email template (do NOT paste into Resend Templates).
+  Paste into: Supabase dashboard -> Authentication -> Emails -> Templates -> Confirm signup.
+  Default variable used: {{ .ConfirmationURL }} (works cross-device via Supabase /auth/v1/verify).
   Table-based layout + inline styles only — required for email client compatibility (no external CSS, no flexbox/grid).
+
+  Supabase prerequisites:
+  - Authentication -> Providers -> Email: turn ON "Confirm email".
+  - Authentication -> URL Configuration:
+      Site URL: https://funchems.bio
+      Redirect URLs (exact, required or Supabase falls back to Site URL):
+        https://funchems.bio/Email-Confirmed.dc.html
+        http://localhost:3000/Email-Confirmed.dc.html   (for local dev only)
+    Do NOT use a wildcard like ** or * in production redirect URLs.
+
+  Optional: to skip Supabase's /verify redirect hop and reduce link-scanner token consumption,
+  replace BOTH {{ .ConfirmationURL }} values below with:
+      {{ .SiteURL }}/Email-Confirmed.dc.html?token_hash={{ .TokenHash }}&type=email
+  Email-Confirmed.dc.html supports token_hash, PKCE ?code=, and implicit #access_token links natively,
+  and verifies email_confirmed_at with Supabase Auth before showing "Account confirmed".
 -->
 <!DOCTYPE html>
 <html>

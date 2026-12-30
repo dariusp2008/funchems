@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="./supabase.js"></script>
 <script src="./store-data.js"></script>
 <style>
   html, body { margin: 0; padding: 0; background: oklch(0.972 0.003 240); }
@@ -35,9 +35,11 @@
           <div style="position: absolute; inset: 0; background: linear-gradient(100deg, oklch(0.985 0.002 240 / 0.96) 0%, oklch(0.985 0.002 240 / 0.86) 34%, oklch(0.985 0.002 240 / 0) 66%);"></div>
           
           <div style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 1.6vw, 22px); padding: clamp(20px, 3vw, 40px) clamp(32px, 5.4vw, 76px) clamp(72px, 7vw, 92px); max-width: 64%;">
-            <span style="display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: 0; font-weight: 500; color: oklch(0.40 0.105 262);">
-              {{ slide.eyebrow }}
-            </span>
+            <sc-if value="{{ slide.eyebrow }}" hint-placeholder-val="{{ true }}">
+              <span style="display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: 0; font-weight: 500; color: oklch(0.40 0.105 262);">
+                {{ slide.eyebrow }}
+              </span>
+            </sc-if>
             <h1 style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: clamp(30px, 3.4vw, 46px); line-height: 1; letter-spacing: -0.02em; font-weight: 600; text-wrap: balance;">{{ slide.title }}</h1>
             <p style="margin: 0; max-width: 46ch; font-size: clamp(13px, 1.1vw, 15px); line-height: 1.6; color: oklch(0.44 0.008 250); text-wrap: pretty;">{{ slide.body }}</p>
             <div style="display: flex; align-items: center; gap: 12px; margin-top: 4px; flex-wrap: wrap;">
@@ -162,9 +164,11 @@
             <input type="email" value="{{ email }}" onChange="{{ setEmail }}" placeholder="{{ emailPlaceholder }}" style="flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 1px solid oklch(0.36 0.008 250); border-radius: 2px; background: oklch(0.24 0.008 250); color: oklch(0.972 0.003 240); font-size: 13.5px; outline: none;" style-focus="border-color: oklch(0.76 0.07 262); background: oklch(0.27 0.008 250);" />
             <button onClick="{{ subscribe }}" style="height: 44px; padding: 0 22px; border: 0; border-radius: 2px; background: oklch(0.972 0.003 240); color: oklch(0.19 0.008 250); font-family: inherit; font-size: 13px; font-weight: 500; letter-spacing: 0; cursor: pointer; white-space: nowrap;" style-hover="background: oklch(0.40 0.105 262); color: oklch(0.985 0.002 240);">{{ subLabel }}</button>
           </div>
-          <div style="display: flex; align-items: center; gap: 20px; font-size: 12.5px; color: oklch(0.66 0.006 250); flex-wrap: wrap;">
-            <span>{{ communityNote }}</span>
-          </div>
+          <sc-if value="{{ communityNote }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; align-items: center; gap: 20px; font-size: 12.5px; color: oklch(0.66 0.006 250); flex-wrap: wrap;">
+              <span>{{ communityNote }}</span>
+            </div>
+          </sc-if>
         </div>
       </div>
     </div>
@@ -222,7 +226,7 @@ const STR = {
     voteStatusClosed: "closed",
     voteStatusCounted: "your vote is counted",
     voteStatusOpen: "one vote per visitor",
-    subscribedCommunityNote: "You are subscribed, Telegram & Discord",
+    subscribedCommunityNote: "You are subscribed",
     subscribeDone: "Done",
     cryptoDiscountText: "Pay in crypto and the discount comes off the order total automatically.",
     tierDiscountText: (minDistinct) => "Order " + minDistinct + " or more different compounds, the tier applies to the whole order.",
@@ -254,7 +258,7 @@ const STR = {
     voteStatusClosed: "gesloten",
     voteStatusCounted: "uw stem is geteld",
     voteStatusOpen: "één stem per bezoeker",
-    subscribedCommunityNote: "U bent aangemeld, Telegram & Discord",
+    subscribedCommunityNote: "U bent aangemeld",
     subscribeDone: "Klaar",
     cryptoDiscountText: "Betaal met crypto en de korting wordt automatisch van het totaalbedrag afgetrokken.",
     tierDiscountText: (minDistinct) => "Bestel " + minDistinct + " of meer verschillende verbindingen, de korting geldt voor de hele bestelling.",
@@ -323,17 +327,26 @@ class Component extends DCLogic {
     const daysLeft = Math.max(0, Math.ceil(msLeft / 86400000));
     const voteLive = Boolean(vote.open && closeDate && msLeft > 0);
 
+    const rawCommunityNote = this.state.subscribed
+      ? L("subscribedCommunityNote")
+      : String(db.tr("blocks", "b4", "note", b4.note || "") || "");
+    const communityNote = /^telegram\s*&\s*discord$/i.test(rawCommunityNote.trim()) ? "" : rawCommunityNote;
+
     return {
-      slides: hero.map((s, i) => ({
-        eyebrow: db.tr("hero", s.id, "eyebrow", s.eyebrow),
-        title: db.tr("hero", s.id, "title", s.title),
-        body: db.tr("hero", s.id, "body", s.body),
-        cta: db.tr("hero", s.id, "cta", s.cta), ctaHref: s.ctaHref || "Shop.dc.html",
-        cta2: db.tr("hero", s.id, "cta2", s.cta2), cta2Href: s.cta2Href || "#", hasCta2: Boolean(s.cta2),
-        image: (s.images || [])[0] ? "url(" + s.images[0] + ")" : "none",
-        opacity: i === cur ? 1 : 0,
-        pointer: i === cur ? "auto" : "none",
-      })),
+      slides: hero.map((s, i) => {
+        const rawEyebrow = String(db.tr("hero", s.id, "eyebrow", s.eyebrow) || "");
+        const eyebrow = /^(new lot released|nieuwe partij beschikbaar)$/i.test(rawEyebrow.trim()) ? "" : rawEyebrow;
+        return {
+          eyebrow,
+          title: db.tr("hero", s.id, "title", s.title),
+          body: db.tr("hero", s.id, "body", s.body),
+          cta: db.tr("hero", s.id, "cta", s.cta), ctaHref: s.ctaHref || "Shop.dc.html",
+          cta2: db.tr("hero", s.id, "cta2", s.cta2), cta2Href: s.cta2Href || "#", hasCta2: Boolean(s.cta2),
+          image: (s.images || [])[0] ? "url(" + s.images[0] + ")" : "none",
+          opacity: i === cur ? 1 : 0,
+          pointer: i === cur ? "auto" : "none",
+        };
+      }),
       dots: hero.map((_, i) => ({
         go: () => this.goTo(i),
         width: i === cur ? "34px" : "14px",
@@ -398,7 +411,7 @@ class Component extends DCLogic {
 
       communityTitle: db.tr("blocks", "b4", "title", b4.title || "Restocks, lab reports and the weekly vote"),
       communityBody: db.tr("blocks", "b4", "body", b4.body || ""),
-      communityNote: this.state.subscribed ? L("subscribedCommunityNote") : db.tr("blocks", "b4", "note", b4.note || ""),
+      communityNote,
       email: this.state.email,
       setEmail: (e) => this.setState({ email: e.target.value }),
       subscribe: () => { if (this.state.email.includes("@")) this.setState({ subscribed: true }); },

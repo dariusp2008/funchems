@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="./supabase.js"></script>
 <script src="./store-data.js"></script>
 <style>
   html, body { margin: 0; padding: 0; background: oklch(0.972 0.003 240); }
@@ -59,7 +59,7 @@
         </sc-if>
       </div>
 
-      <sc-for list="{{ filters }}" as="group" hint-placeholder-count="3">
+      <sc-for list="{{ filters }}" as="group" hint-placeholder-count="1">
         <div style="display: flex; flex-direction: column; gap: 12px; padding-bottom: 24px; border-bottom: 1px solid oklch(0.9 0.004 250);">
           <span style="font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: oklch(0.40 0.105 262);">{{ group.title }}</span>
           <div style="display: flex; flex-direction: column; gap: 9px; max-height: 268px; overflow-y: auto;">
@@ -137,10 +137,9 @@ const STR = {
     sortPriceDesc: "Price, high to low",
     sortNewest: "Newest batch",
     sortDiscount: "Biggest discount",
-    filterPlaceholder: "Filter by name or cat. no.",
+    filterPlaceholder: "Filter by name",
     clearFiltersLabel: (n) => "Clear " + n + " filters",
     categoryLabel: "Category",
-    dosageLabel: "Dosage",
     priceLabel: "Price",
     inStockLabel: "In stock only",
     noMatchTitle: "No compounds match",
@@ -148,8 +147,6 @@ const STR = {
     resetFiltersLabel: "Reset filters",
     showing: (from, to, total) => "Showing " + from + "–" + to + " of " + total,
     nextLabel: "Next",
-    blendDose: "Blend dose",
-    otherDose: "Other",
   },
   nl: {
     homeLabel: "Home",
@@ -162,10 +159,9 @@ const STR = {
     sortPriceDesc: "Prijs, hoog naar laag",
     sortNewest: "Nieuwste batch",
     sortDiscount: "Grootste korting",
-    filterPlaceholder: "Filter op naam of catalogusnr.",
+    filterPlaceholder: "Filter op naam",
     clearFiltersLabel: (n) => n + " filters wissen",
     categoryLabel: "Categorie",
-    dosageLabel: "Dosering",
     priceLabel: "Prijs",
     inStockLabel: "Alleen op voorraad",
     noMatchTitle: "Geen verbindingen gevonden",
@@ -173,13 +169,11 @@ const STR = {
     resetFiltersLabel: "Filters resetten",
     showing: (from, to, total) => "Weergave " + from + "–" + to + " van " + total,
     nextLabel: "Volgende",
-    blendDose: "Mixdosering",
-    otherDose: "Overig",
   },
 };
 
 class Component extends DCLogic {
-  state = { cats: {}, doses: {}, query: "", sort: "popular", min: 0, max: null, inStock: false, page: 0 };
+  state = { cats: {}, query: "", sort: "popular", min: 0, max: null, inStock: false, page: 0 };
 
   ceiling() {
     const db = window.Funchems;
@@ -200,27 +194,12 @@ class Component extends DCLogic {
     if (this.poll) clearInterval(this.poll);
   }
 
-  doseKey(p) {
-    if (String(p.dose).includes("+")) return "Blend dose";
-    const v = parseFloat(p.doseValue);
-    if (isNaN(v) || !String(p.doseUnit).startsWith("mg")) return "Other";
-    return v + " mg";
-  }
-
-  doseLabel(key, L) {
-    if (key === "Blend dose") return L("blendDose");
-    if (key === "Other") return L("otherDose");
-    return key;
-  }
-
   matches(p) {
     const s = this.state;
     const cats = Object.keys(s.cats).filter((k) => s.cats[k]);
-    const doses = Object.keys(s.doses).filter((k) => s.doses[k]);
     const unit = window.Funchems.effectivePrice(p);
     if (cats.length && !cats.includes(p.category)) return false;
-    if (doses.length && !doses.includes(this.doseKey(p))) return false;
-    if (s.query.trim() && !(p.name + " " + p.cat + " " + p.dose).toLowerCase().includes(s.query.trim().toLowerCase())) return false;
+    if (s.query.trim() && !(p.name + " " + p.cat).toLowerCase().includes(s.query.trim().toLowerCase())) return false;
     const cap = s.max === null ? this.ceiling() : Number(s.max);
     if (unit < Number(s.min) || unit > cap) return false;
     if (s.inStock && p.stock <= 0) return false;
@@ -259,17 +238,14 @@ class Component extends DCLogic {
     };
 
     const catCounts = {};
-    const doseCounts = {};
     db.families({ liveOnly: true }).forEach((f) => {
       const cats = {};
-      const doses = {};
-      f.variants.forEach((p) => { cats[p.category] = true; doses[this.doseKey(p)] = true; });
+      f.variants.forEach((p) => { cats[p.category] = true; });
       Object.keys(cats).forEach((k) => { catCounts[k] = (catCounts[k] || 0) + 1; });
-      Object.keys(doses).forEach((k) => { doseCounts[k] = (doseCounts[k] || 0) + 1; });
     });
 
     const cap = this.ceiling();
-    const activeCount = ["cats", "doses"].reduce((t, b) => t + Object.values(this.state[b]).filter(Boolean).length, 0)
+    const activeCount = Object.values(this.state.cats).filter(Boolean).length
       + (this.state.query.trim() ? 1 : 0) + (this.state.inStock ? 1 : 0)
       + (Number(this.state.min) > 0 || (this.state.max !== null && Number(this.state.max) < cap) ? 1 : 0);
 
@@ -291,12 +267,11 @@ class Component extends DCLogic {
       setQuery: (e) => this.setState({ query: e.target.value, page: 0 }),
       hasActive: activeCount > 0,
       activeCount,
-      clearAll: () => this.setState({ cats: {}, doses: {}, query: "", min: 0, max: null, inStock: false, page: 0 }),
+      clearAll: () => this.setState({ cats: {}, query: "", min: 0, max: null, inStock: false, page: 0 }),
       clearFiltersLabel: L("clearFiltersLabel")(activeCount),
 
       filters: [
         { title: L("categoryLabel"), items: window.Funchems.categories({ liveOnly: true }).map((c) => chip("cats", c.slug, db.tr("categories", c.id, "label", c.label), catCounts[c.slug] || 0)) },
-        { title: L("dosageLabel"), items: Object.keys(doseCounts).sort((a, b) => (parseFloat(a) || 1e9) - (parseFloat(b) || 1e9)).map((k) => chip("doses", k, this.doseLabel(k, L), doseCounts[k])) },
       ],
 
       priceLabel: L("priceLabel"),

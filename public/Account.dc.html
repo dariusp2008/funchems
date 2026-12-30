@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="./supabase.js"></script>
 <script src="./store-data.js"></script>
 <style>
   html, body { margin: 0; padding: 0; background: oklch(0.972 0.003 240); }
@@ -239,10 +239,14 @@
           <div style="display: flex; flex-direction: column; gap: 14px; padding: 24px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
             <span style="font-size: 15px; font-weight: 500;">{{ changePasswordHeading }}</span>
             <div style="display: flex; flex-direction: column; gap: 6px;">
-              <label style="font-size: 12.5px; font-weight: 500; color: oklch(0.56 0.008 250);">{{ newPasswordLabel }}</label>
-              <input type="password" value="{{ newPassword }}" onChange="{{ setNewPassword }}" placeholder="{{ newPasswordPlaceholder }}" style="height: 42px; padding: 0 11px; border: 1px solid oklch(0.88 0.004 250); border-radius: 2px; background: oklch(0.972 0.003 240); font-size: 13.5px; outline: none;" style-focus="border-color: oklch(0.40 0.105 262); background: oklch(0.985 0.002 240);" />
+              <label style="font-size: 12.5px; font-weight: 500; color: oklch(0.56 0.008 250);">{{ currentPasswordLabel }}</label>
+              <input type="password" value="{{ currentPassword }}" onChange="{{ setCurrentPassword }}" autocomplete="current-password" style="height: 42px; padding: 0 11px; border: 1px solid oklch(0.88 0.004 250); border-radius: 2px; background: oklch(0.972 0.003 240); font-size: 13.5px; outline: none;" style-focus="border-color: oklch(0.40 0.105 262); background: oklch(0.985 0.002 240);" />
             </div>
-            <button onClick="{{ savePassword }}" style="align-self: flex-start; height: 42px; padding: 0 22px; border: 0; border-radius: 2px; background: oklch(0.19 0.008 250); color: oklch(0.985 0.002 240); cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500;" style-hover="background: oklch(0.40 0.105 262);">{{ updatePasswordLabel }}</button>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <label style="font-size: 12.5px; font-weight: 500; color: oklch(0.56 0.008 250);">{{ newPasswordLabel }}</label>
+              <input type="password" value="{{ newPassword }}" onChange="{{ setNewPassword }}" placeholder="{{ newPasswordPlaceholder }}" autocomplete="new-password" maxLength="72" style="height: 42px; padding: 0 11px; border: 1px solid oklch(0.88 0.004 250); border-radius: 2px; background: oklch(0.972 0.003 240); font-size: 13.5px; outline: none;" style-focus="border-color: oklch(0.40 0.105 262); background: oklch(0.985 0.002 240);" />
+            </div>
+            <button onClick="{{ savePassword }}" disabled="{{ passwordBusy }}" style="align-self: flex-start; height: 42px; padding: 0 22px; border: 0; border-radius: 2px; background: oklch(0.19 0.008 250); color: oklch(0.985 0.002 240); cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500; opacity: {{ passwordBtnOpacity }};" style-hover="background: oklch(0.40 0.105 262);">{{ passwordBtnLabel }}</button>
             <sc-if value="{{ hasSecurityNote }}" hint-placeholder-val="{{ false }}">
               <span style="font-size: 12.5px; color: {{ securityNoteColor }};">{{ securityNote }}</span>
             </sc-if>
@@ -341,9 +345,22 @@ const STR = {
     topUpHistoryNone: "Nothing yet",
     noTopUpsText: "No top-ups yet. Anything you add here is credited against future orders.",
     changePasswordHeading: "Change password",
+    currentPasswordLabel: "Current password",
+    currentPasswordPlaceholder: "Enter your current password",
     newPasswordLabel: "New password",
-    newPasswordPlaceholder: "Eight characters or more",
+    newPasswordPlaceholder: "Eight to 72 characters",
     updatePasswordLabel: "Update password",
+    updatingPasswordLabel: "Updating…",
+    passwordNotes: {
+      "Enter your current password.": "Enter your current password.",
+      "Current password is incorrect.": "Current password is incorrect.",
+      "Sign in first.": "Please sign in again before changing your password.",
+      "Use at least eight characters for the password.": "Use at least eight characters for the password.",
+      "Use at most 72 characters for the password.": "Use at most 72 characters for the password.",
+      "Choose a less common password.": "Choose a less common password — avoid common words and simple sequences.",
+      "Password updated.": "Password updated. Other devices have been signed out.",
+      "New password should be different from the old password.": "New password must be different from your current one.",
+    },
     sessionsHeading: "Sessions",
     sessionLine: (email) => "Signed in as " + email + " on this browser. Signing out clears the session here only.",
     signOutLabel: "Sign out",
@@ -423,9 +440,22 @@ const STR = {
     topUpHistoryNone: "Nog niets",
     noTopUpsText: "Nog geen opwaarderingen. Alles wat u hier toevoegt wordt verrekend met toekomstige bestellingen.",
     changePasswordHeading: "Wachtwoord wijzigen",
+    currentPasswordLabel: "Huidig wachtwoord",
+    currentPasswordPlaceholder: "Voer uw huidige wachtwoord in",
     newPasswordLabel: "Nieuw wachtwoord",
-    newPasswordPlaceholder: "Minimaal acht tekens",
+    newPasswordPlaceholder: "Acht tot 72 tekens",
     updatePasswordLabel: "Wachtwoord bijwerken",
+    updatingPasswordLabel: "Bijwerken…",
+    passwordNotes: {
+      "Enter your current password.": "Voer uw huidige wachtwoord in.",
+      "Current password is incorrect.": "Het huidige wachtwoord is onjuist.",
+      "Sign in first.": "Log opnieuw in voordat u uw wachtwoord wijzigt.",
+      "Use at least eight characters for the password.": "Gebruik minstens acht tekens voor het wachtwoord.",
+      "Use at most 72 characters for the password.": "Gebruik maximaal 72 tekens voor het wachtwoord.",
+      "Choose a less common password.": "Kies een minder voorspelbaar wachtwoord — vermijd gangbare woorden en simpele reeksen.",
+      "Password updated.": "Wachtwoord bijgewerkt. Andere apparaten zijn uitgelogd.",
+      "New password should be different from the old password.": "Het nieuwe wachtwoord moet verschillen van uw huidige wachtwoord.",
+    },
     sessionsHeading: "Sessies",
     sessionLine: (email) => "Ingelogd als " + email + " op deze browser. Uitloggen wist de sessie alleen hier.",
     signOutLabel: "Uitloggen",
@@ -442,7 +472,7 @@ class Component extends DCLogic {
     addr: { name: "", street: "", city: "", zip: "", country: "" },
     prefs: { restock: true, assay: true, offsale: false },
     topUp: 250, customAmount: "",
-    newPassword: "", securityNote: "", securityOk: false, confirmDelete: false,
+    currentPassword: "", newPassword: "", passwordBusy: false, securityNote: "", securityOk: false, confirmDelete: false,
   };
 
   componentDidMount() {
@@ -509,6 +539,7 @@ class Component extends DCLogic {
       storeBalanceLabel: L("storeBalanceLabel"),
       topUpHeading: L("topUpHeading"),
       changePasswordHeading: L("changePasswordHeading"),
+      currentPasswordLabel: L("currentPasswordLabel"),
       newPasswordLabel: L("newPasswordLabel"),
       newPasswordPlaceholder: L("newPasswordPlaceholder"),
       updatePasswordLabel: L("updatePasswordLabel"),
@@ -538,11 +569,28 @@ class Component extends DCLogic {
       topUpHistoryNote: (me.topUps || []).length ? L("topUpHistoryRecorded")((me.topUps || []).length) : L("topUpHistoryNone"),
       noTopUpsText: L("noTopUpsText"),
 
+      currentPassword: this.state.currentPassword,
+      setCurrentPassword: (e) => this.setState({ currentPassword: e.target.value, securityNote: "" }),
       newPassword: this.state.newPassword,
       setNewPassword: (e) => this.setState({ newPassword: e.target.value, securityNote: "" }),
+      passwordBusy: this.state.passwordBusy,
+      passwordBtnOpacity: this.state.passwordBusy ? 0.6 : 1,
+      passwordBtnLabel: this.state.passwordBusy ? L("updatingPasswordLabel") : L("updatePasswordLabel"),
       savePassword: async () => {
-        const res = await db.auth.changePassword(this.state.newPassword);
-        this.setState({ securityNote: res.ok ? res.note : res.error, securityOk: Boolean(res.ok), newPassword: res.ok ? "" : this.state.newPassword });
+        if (this.state.passwordBusy) return;
+        this.setState({ passwordBusy: true, securityNote: "" });
+        let res;
+        try { res = await db.auth.changePassword(this.state.newPassword, { currentPassword: this.state.currentPassword }); }
+        catch (e) { res = { ok: false, error: "Sign in first." }; }
+        const notes = L("passwordNotes") || {};
+        const raw = res.ok ? res.note : res.error;
+        this.setState({
+          passwordBusy: false,
+          securityNote: notes[raw] || raw,
+          securityOk: Boolean(res.ok),
+          currentPassword: res.ok ? "" : this.state.currentPassword,
+          newPassword: res.ok ? "" : this.state.newPassword,
+        });
       },
       hasSecurityNote: Boolean(this.state.securityNote),
       securityNote: this.state.securityNote,

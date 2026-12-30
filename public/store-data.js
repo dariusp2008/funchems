@@ -240,13 +240,13 @@
         featured: [],
         lineup: [],
         hero: [
-          { id: "h1", eyebrow: "New lot released", title: "Every lot is tested before it ships", body: "Each catalogue number carries its lot number and a third-party assay you can read before you open the box.", cta: "Shop the catalogue", ctaHref: "Shop.dc.html", cta2: "", cta2Href: "", live: true, images: [] },
+          { id: "h1", eyebrow: "", title: "Every lot is tested before it ships", body: "Each catalogue number carries its lot number and a third-party assay you can read before you open the box.", cta: "Shop the catalogue", ctaHref: "Shop.dc.html", cta2: "", cta2Href: "", live: true, images: [] },
           { id: "h3", eyebrow: "Cold chain", title: "Cold chain, plain packaging", body: "Insulated packing with a temperature log from our facility to your door. Card, transfer or crypto at checkout.", cta: "How shipping works", ctaHref: "Help-Center.dc.html", cta2: "", cta2Href: "", live: true, images: [] },
         ],
         blocks: [
           { id: "b1", label: "Voting offsale block", images: [], title: "You decide what goes half price", body: "One compound drops to half price each cycle. Vote from the shortlist below; the winner is live for everyone on Monday.", cta: "Get 50% off", cta2: "Vote now", note: "", images: [] },
           { id: "b2", label: "How to get discounts block", images: [], title: "How to get discounts", body: "Three discounts, and they stack. None of them need a code, the checkout price already includes everything you qualify for.", cta: "See all promotions", cta2: "", note: "01 crypto −8%, 02 quantity tiers, 03 account credit", images: [] },
-          { id: "b4", label: "Join the community block", images: [], title: "Restocks, lab reports, the weekly vote", body: "One message a week: new assays as they land, the shortlist before it opens, and member pricing on blends.", cta: "Subscribe", cta2: "", note: "Telegram & Discord", images: [] },
+          { id: "b4", label: "Join the community block", images: [], title: "Restocks, lab reports, the weekly vote", body: "One message a week: new assays as they land, the shortlist before it opens, and member pricing on blends.", cta: "Subscribe", cta2: "", note: "", images: [] },
         ],
         promos: [
           { id: "pr1", tag: "Headline offer", images: [], title: "Half price on the compound you vote for", body: "One compound drops to 50% for everyone each cycle, and the community picks which. Open the cycle from the admin to put the shortlist live.", cta: "Get 50% off", href: "Promotions.dc.html", live: false, images: [] },
@@ -327,7 +327,7 @@
         },
         hero: {
           h1: {
-            eyebrow: "Nieuwe partij beschikbaar",
+            eyebrow: "",
             title: "Elke partij wordt getest voor verzending",
             body: "Elk catalogusnummer draagt een partijnummer en een onafhankelijke analyse die u kunt inzien voordat u de doos opent.",
             cta: "Bekijk de catalogus",
@@ -356,7 +356,7 @@
             title: "Nieuwe voorraad, labrapporten, de wekelijkse stemming",
             body: "Eén bericht per week: nieuwe analyses zodra ze binnenkomen, de shortlist voordat die opent, en ledenprijzen op mixen.",
             cta: "Aanmelden",
-            note: "Telegram & Discord",
+            note: "",
           },
         },
         promos: {
@@ -449,8 +449,49 @@
 
   const listeners = new Set();
 
+  const COMMON_PASSWORDS = new Set([
+    "12345678", "123456789", "1234567890", "password", "password1", "password123",
+    "passw0rd", "qwerty123", "qwertyui", "qwertyuiop", "11111111", "00000000",
+    "88888888", "iloveyou", "sunshine", "princess", "football", "charlie",
+    "letmein123", "welcome1", "welcome123", "admin123", "administrator",
+    "changeme", "secret123", "dragon123", "monkey123", "abc12345", "abcd1234",
+    "a1b2c3d4", "1q2w3e4r", "1qaz2wsx", "zaq12wsx", "funchems", "funchems123",
+  ]);
+  function passwordByteLength(pw) {
+    try { return new TextEncoder().encode(pw).length; } catch (e) { return String(pw).length; }
+  }
+  // bcrypt (used by Supabase Auth) ignores bytes past 72, so reject longer
+  // passwords rather than silently truncating them. Min 8, no common passwords.
+  function validatePasswordRules(pw) {
+    const s = String(pw || "");
+    if (s.length < 8) return "Use at least eight characters for the password.";
+    if (passwordByteLength(s) > 72) return "Use at most 72 characters for the password.";
+    const lower = s.toLowerCase();
+    if (COMMON_PASSWORDS.has(lower) || /^(.)\1+$/.test(s)) return "Choose a less common password.";
+    if (/^(0123456789|1234567890|abcdefghij|abcdefgh|qwertyuiop|asdfghjkl|zxcvbnm)+$/.test(lower)) {
+      return "Choose a less common password.";
+    }
+    return null;
+  }
+  function isEmailShape(email) {
+    const s = String(email || "").trim();
+    return s.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+  }
+  function isExpiredAuthError(error) {
+    if (!error) return false;
+    return error.code === "otp_expired" || /expired/i.test(error.message || "");
+  }
+  function isRateLimitError(error) {
+    if (!error) return false;
+    return error.status === 429 || error.code === "over_email_send_rate_limit" || /rate limit|too many requests/i.test(error.message || "");
+  }
+
   const db = {
     KEY, CART_KEY,
+    // Full URL of the initial page load, captured before connect() or any auth
+    // client can inspect or rewrite it. Landing pages read auth tokens only from
+    // here — never from an unrelated session already stored in localStorage.
+    landingHref: window.location.href,
     money, pct, uid, today,
     seedData: seed,
 
@@ -537,7 +578,14 @@
     connect() {
       if (!this.supabaseConfigured || !window.supabase) return null;
       if (!this.client) {
-        this.client = window.supabase.createClient(this.data.settings.supabaseUrl, this.data.settings.supabaseAnonKey);
+        // detectSessionInUrl stays false on purpose: this site has no OAuth or
+        // magic-link redirects, and auto-consuming URL tokens makes an ambient
+        // localStorage session indistinguishable from a fresh email link.
+        // Reset-Password and Email-Confirmed verify URL credentials explicitly
+        // through auth.verifyEmailLink() instead.
+        this.client = window.supabase.createClient(this.data.settings.supabaseUrl, this.data.settings.supabaseAnonKey, {
+          auth: { detectSessionInUrl: false },
+        });
         this.client.auth.getSession().then(({ data }) => {
           this.authUser = data.session ? data.session.user : null;
           this.notify();
@@ -675,11 +723,16 @@
         db.notify();
         return { ok: true };
       },
+      validatePassword(pw) {
+        const error = validatePasswordRules(pw);
+        return error ? { ok: false, error } : { ok: true };
+      },
       async signUp(fields) {
         const db = window.Funchems;
         const email = String(fields.email || "").trim();
-        if (!email.includes("@")) return { ok: false, error: "Enter a valid email address." };
-        if (String(fields.password || "").length < 8) return { ok: false, error: "Use at least eight characters for the password." };
+        if (!isEmailShape(email)) return { ok: false, error: "Enter a valid email address." };
+        const pwError = validatePasswordRules(fields.password);
+        if (pwError) return { ok: false, error: pwError };
 
         const c = db.connect();
         if (c) {
@@ -716,31 +769,238 @@
       },
       async resetPassword(email) {
         const db = window.Funchems;
-        const c = db.connect();
-        if (c) {
-          const { error } = await c.auth.resetPasswordForEmail(String(email).trim(), {
-            redirectTo: location.origin + "/Reset-Password.dc.html",
-          });
-          return error ? { ok: false, error: error.message } : { ok: true, note: "Reset link sent to " + email + " if an account exists." };
+        const clean = String(email || "").trim();
+        if (!isEmailShape(clean)) return { ok: false, error: "Enter a valid email address." };
+
+        // Lightweight client-side anti-spam; Supabase enforces real server
+        // rate limits on /recover. Always respond without revealing whether an
+        // account exists for this address (no account enumeration).
+        const now = Date.now();
+        this._resetSentAt = this._resetSentAt || {};
+        const key = clean.toLowerCase();
+        if (now - (this._resetSentAt[key] || 0) < 10000) {
+          return { ok: false, error: "Please wait a few seconds before requesting another link." };
         }
-        const local = db.data.customers.find((x) => x.email.toLowerCase() === String(email).trim().toLowerCase());
-        return local
-          ? { ok: true, note: "Reset link sent to " + local.email + ". It expires in one hour." }
-          : { ok: false, error: "No account uses that email address." };
-      },
-      async changePassword(next) {
-        const db = window.Funchems;
-        if (String(next || "").length < 8) return { ok: false, error: "Use at least eight characters." };
+        this._resetSentAt[key] = now;
+
         const c = db.connect();
         if (c) {
-          const { error } = await c.auth.updateUser({ password: next });
-          return error ? { ok: false, error: error.message } : { ok: true, note: "Password updated." };
+          try {
+            const { error } = await c.auth.resetPasswordForEmail(clean, {
+              redirectTo: location.origin + "/Reset-Password.dc.html",
+            });
+            if (error) {
+              if (isRateLimitError(error)) {
+                return { ok: false, error: "Please wait a few seconds before requesting another link." };
+              }
+              if (error.code === "user_not_found" || /user not found/i.test(error.message || "")) {
+                return { ok: true, note: "Reset link sent to " + clean + " if an account exists." };
+              }
+              return { ok: false, error: "Could not send the reset email right now. Please try again shortly." };
+            }
+          } catch (e) {
+            return { ok: false, error: "Could not send the reset email right now. Please try again shortly." };
+          }
+          return { ok: true, note: "Reset link sent to " + clean + " if an account exists." };
+        }
+        return { ok: true, note: "Reset link sent to " + clean + " if an account exists." };
+      },
+      async resendConfirmation(email) {
+        const db = window.Funchems;
+        const clean = String(email || "").trim();
+        if (!isEmailShape(clean)) return { ok: false, error: "Enter a valid email address." };
+
+        const now = Date.now();
+        this._confirmSentAt = this._confirmSentAt || {};
+        const key = clean.toLowerCase();
+        if (now - (this._confirmSentAt[key] || 0) < 15000) {
+          return { ok: false, error: "Please wait a few seconds before requesting another link." };
+        }
+        this._confirmSentAt[key] = now;
+
+        const c = db.connect();
+        if (c) {
+          try {
+            const { error } = await c.auth.resend({
+              type: "signup",
+              email: clean,
+              options: { emailRedirectTo: location.origin + "/Email-Confirmed.dc.html" },
+            });
+            if (error && isRateLimitError(error)) {
+              return { ok: false, error: "Please wait a few seconds before requesting another link." };
+            }
+          } catch (e) {}
+        }
+        return { ok: true, note: "If an account is awaiting confirmation, a new link has been sent." };
+      },
+      /* Verify an email link landing on Reset-Password ("recovery") or
+       * Email-Confirmed ("confirm") strictly from credentials carried in this
+       * page load's own URL:
+       *   - #access_token=...&refresh_token=...&type=recovery|signup (implicit)
+       *   - ?token_hash=...&type=recovery|email|signup
+       *   - ?code=... (PKCE, requires this browser's code verifier)
+       * Never falls back to an already-stored localStorage session: visiting the
+       * URL directly while signed in must NOT grant password-reset rights or
+       * claim an email was confirmed. Scrubbed URL immediately so tokens don't
+       * linger in browser history or get shared when users paste their link. */
+      async verifyEmailLink(kind) {
+        const db = window.Funchems;
+        const expected = kind === "recovery" ? "recovery" : "confirm";
+        const u = new URL(db.landingHref || window.location.href, window.location.origin);
+        const hashParams = new URLSearchParams(u.hash && u.hash[0] === "#" ? u.hash.slice(1) : u.hash || "");
+        const queryParams = u.searchParams;
+        const get = (name) => {
+          const q = queryParams.get(name);
+          if (q !== null && q !== "") return q;
+          return hashParams.get(name) || "";
+        };
+
+        try {
+          const scrubbed = [];
+          const sensitive = { code: 1, token_hash: 1, token: 1, type: 1, error: 1, error_code: 1, error_description: 1, sb_flow_id: 1 };
+          for (const [k, v] of queryParams.entries()) {
+            if (!sensitive[k]) scrubbed.push([k, v]);
+          }
+          const cleanQuery = new URLSearchParams(scrubbed).toString();
+          window.history.replaceState(window.history.state, "", u.pathname + (cleanQuery ? "?" + cleanQuery : ""));
+        } catch (e) {}
+
+        // Supabase reports expired / already-used links via error params in the
+        // URL hash or query. Treat these as authoritative failure, even if an
+        // unrelated session exists in localStorage.
+        const urlError = get("error");
+        const urlErrorCode = get("error_code");
+        const urlErrorDesc = get("error_description");
+        if (urlError || urlErrorCode || urlErrorDesc) {
+          const expired = urlErrorCode === "otp_expired" || /expired/i.test(urlErrorDesc);
+          return { ok: false, reason: expired ? "expired" : "invalid" };
+        }
+
+        try {
+          const c = db.connect();
+          if (!c) return { ok: false, reason: "unavailable" };
+
+          const tokenHash = get("token_hash");
+          const linkType = String(get("type") || "").toLowerCase();
+          const isConfirmType = linkType === "signup" || linkType === "email";
+          const typeAllowed = expected === "recovery" ? linkType === "recovery" : isConfirmType;
+
+          let session = null;
+          if (tokenHash) {
+            if (!typeAllowed) return { ok: false, reason: "wrong_type" };
+            const { data, error } = await c.auth.verifyOtp({ token_hash: tokenHash, type: linkType });
+            if (error || !data || !data.session) {
+              return { ok: false, reason: isExpiredAuthError(error) ? "expired" : "invalid" };
+            }
+            session = data.session;
+          } else if (get("code")) {
+            // PKCE exchange — works only if this browser holds the verifier.
+            const { data, error } = await c.auth.exchangeCodeForSession(get("code"));
+            if (error || !data || !data.session) {
+              // Missing local verifier typically means link opened on another device.
+              return { ok: false, reason: "code_exchange" };
+            }
+            const rt = String(data.redirectType || "").toLowerCase();
+            const okType = expected === "recovery" ? rt === "recovery" : rt !== "recovery";
+            if (!okType) {
+              try { await c.auth.signOut({ scope: "local" }); } catch (e) {}
+              return { ok: false, reason: "wrong_type" };
+            }
+            session = data.session;
+          } else {
+            const accessToken = get("access_token");
+            const refreshToken = get("refresh_token");
+            if (!accessToken || !refreshToken) return { ok: false, reason: "no_link" };
+            if (!typeAllowed) return { ok: false, reason: "wrong_type" };
+            const { data, error } = await c.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+            if (error || !data || !data.session) {
+              return { ok: false, reason: isExpiredAuthError(error) ? "expired" : "invalid" };
+            }
+            session = data.session;
+          }
+
+          if (!session || !session.access_token) return { ok: false, reason: "invalid" };
+          // Validate the token against Supabase Auth server (GET /auth/v1/user)
+          // rather than trusting client-side state alone.
+          const { data: userData, error: userErr } = await c.auth.getUser(session.access_token);
+          if (userErr || !userData || !userData.user || !userData.user.email) {
+            return { ok: false, reason: "invalid" };
+          }
+          const user = userData.user;
+          if (expected === "confirm" && !(user.email_confirmed_at || user.confirmed_at)) {
+            return { ok: false, reason: "unconfirmed" };
+          }
+          return { ok: true, session, user, email: user.email, userId: user.id };
+        } catch (e) {
+          return { ok: false, reason: "invalid" };
+        }
+      },
+      async changePassword(next, options) {
+        const db = window.Funchems;
+        const opts = typeof options === "string" ? { currentPassword: options } : (options || {});
+        const pw = String(next || "");
+        const pwError = validatePasswordRules(pw);
+        if (pwError) return { ok: false, error: pwError };
+
+        const c = db.connect();
+        if (c) {
+          if (opts.recovery) {
+            // Recovery mode is only reachable after verifyEmailLink("recovery")
+            // succeeded. Re-check the active session still belongs to the user
+            // who verified that link (guards against another tab signing in a
+            // different account in the meantime).
+            const { data } = await c.auth.getSession();
+            const session = data && data.session;
+            if (!session || !session.access_token) return { ok: false, error: "Sign in first." };
+            const { data: uData, error: uErr } = await c.auth.getUser(session.access_token);
+            if (uErr || !uData || !uData.user) return { ok: false, error: "Sign in first." };
+            if (opts.expectedUserId && uData.user.id !== opts.expectedUserId) {
+              return { ok: false, error: "Session changed — open your reset link again." };
+            }
+          } else {
+            // Signed-in password change from Account requires the current
+            // password so an unattended unlocked browser is not enough.
+            const current = String(opts.currentPassword || "");
+            if (!current) return { ok: false, error: "Enter your current password." };
+            const { data } = await c.auth.getSession();
+            const session = data && data.session;
+            if (!session || !session.user || !session.user.email) return { ok: false, error: "Sign in first." };
+            const uidBefore = session.user.id;
+            const email = session.user.email;
+            // Re-authenticates with Supabase (server-side rate limited). On a
+            // wrong password this fails without replacing the existing session.
+            const { data: checkData, error: checkErr } = await c.auth.signInWithPassword({ email, password: current });
+            if (checkErr || !checkData || !checkData.user || checkData.user.id !== uidBefore) {
+              return { ok: false, error: "Current password is incorrect." };
+            }
+          }
+
+          const { data: updated, error } = await c.auth.updateUser({ password: pw });
+          if (error) {
+            if (error.code === "session_not_found" || /session.*missing/i.test(error.message || "")) {
+              return { ok: false, error: "Sign in first." };
+            }
+            return { ok: false, error: error.message };
+          }
+          if (opts.expectedUserId && updated && updated.user && updated.user.id && updated.user.id !== opts.expectedUserId) {
+            return { ok: false, error: "Session changed — open your reset link again." };
+          }
+          // Sign out every other device (revoke their refresh tokens) while
+          // keeping this session active after the password change.
+          try { await c.auth.signOut({ scope: "others" }); } catch (e) {}
+          return { ok: true, note: "Password updated." };
         }
         const me = db.currentUser();
         if (!me) return { ok: false, error: "Sign in first." };
+        if (!opts.recovery) {
+          const localC = db.data.customers.find((y) => y.email.toLowerCase() === me.email.toLowerCase());
+          if (localC && localC.password && localC.password !== String(opts.currentPassword || "")) {
+            return { ok: false, error: "Current password is incorrect." };
+          }
+        }
         db.edit((x) => {
           const localC = x.customers.find((y) => y.email === me.email);
-          if (localC) localC.password = next;
+          if (localC) localC.password = pw;
         });
         return { ok: true, note: "Password updated." };
       },

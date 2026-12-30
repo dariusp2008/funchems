@@ -3,47 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="no-referrer" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="./supabase.js"></script>
 <script src="./store-data.js"></script>
 <style>
   html, body { margin: 0; padding: 0; background: oklch(0.972 0.003 240); }
   * { box-sizing: border-box; }
   a { color: oklch(0.19 0.008 250); text-decoration: none; }
   a:hover { color: oklch(0.40 0.105 262); }
+  input { font-family: inherit; }
 </style>
 </helmet>
 <div style="font-family: 'IBM Plex Sans', Helvetica, sans-serif; color: oklch(0.19 0.008 250); background: oklch(0.972 0.003 240); min-height: 100vh; -webkit-font-smoothing: antialiased;">
 
   <dc-import name="StoreChrome" active="" hint-size="100%,222px"></dc-import>
 
-  <section style="max-width: 560px; margin: 0 auto; padding: 100px clamp(16px, 3.5vw, 40px) 130px; display: flex; flex-direction: column; gap: 18px;">
+  <section style="max-width: 560px; margin: 0 auto; padding: 90px clamp(16px, 3.5vw, 40px) 130px;">
 
     <sc-if value="{{ checking }}" hint-placeholder-val="{{ false }}">
       <p style="font-size: 14px; color: oklch(0.5 0.008 250);">{{ checkingText }}</p>
     </sc-if>
 
     <sc-if value="{{ confirmed }}" hint-placeholder-val="{{ false }}">
-      <span style="font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: oklch(0.40 0.105 262);">{{ confirmedLabel }}</span>
-      <h1 style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 32px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 600;">{{ welcomeHeading }}</h1>
-      <p style="margin: 0; font-size: 14px; line-height: 1.65; color: oklch(0.48 0.008 250);">{{ confirmedBody }}</p>
-      <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
-        <a href="Account.dc.html" style="display: flex; align-items: center; height: 46px; padding: 0 24px; border-radius: 2px; background: oklch(0.19 0.008 250); color: oklch(0.985 0.002 240); font-size: 13.5px; font-weight: 500;" style-hover="background: oklch(0.40 0.105 262); color: oklch(0.985 0.002 240);">{{ accountCta }}</a>
-        <a href="Shop.dc.html" style="display: flex; align-items: center; height: 46px; padding: 0 24px; border: 1px solid oklch(0.85 0.006 250); border-radius: 2px; font-size: 13.5px; font-weight: 500;" style-hover="border-color: oklch(0.19 0.008 250);">{{ browseCta }}</a>
+      <div style="display: flex; flex-direction: column; gap: 18px;">
+        <span style="font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: oklch(0.40 0.105 262);">{{ confirmedLabel }}</span>
+        <h1 style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 32px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 600;">{{ welcomeHeading }}</h1>
+        <p style="margin: 0; font-size: 14px; line-height: 1.65; color: oklch(0.48 0.008 250);">{{ confirmedBody }}</p>
+        <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
+          <a href="Account.dc.html" style="display: flex; align-items: center; height: 46px; padding: 0 24px; border-radius: 2px; background: oklch(0.19 0.008 250); color: oklch(0.985 0.002 240); font-size: 13.5px; font-weight: 500;" style-hover="background: oklch(0.40 0.105 262); color: oklch(0.985 0.002 240);">{{ accountCta }}</a>
+          <a href="Shop.dc.html" style="display: flex; align-items: center; height: 46px; padding: 0 24px; border: 1px solid oklch(0.85 0.006 250); border-radius: 2px; font-size: 13.5px; font-weight: 500;" style-hover="border-color: oklch(0.19 0.008 250);">{{ browseCta }}</a>
+        </div>
       </div>
     </sc-if>
 
     <sc-if value="{{ invalid }}" hint-placeholder-val="{{ false }}">
-      <h1 style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 28px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600;">{{ invalidHeading }}</h1>
-      <p style="margin: 0; font-size: 14px; line-height: 1.6; color: oklch(0.48 0.008 250);">{{ invalidBody }}</p>
-      <a href="Sign-In.dc.html" style="display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 26px; width: fit-content; border-radius: 2px; background: oklch(0.19 0.008 250); color: oklch(0.985 0.002 240); font-size: 13.5px; font-weight: 500;" style-hover="background: oklch(0.40 0.105 262);">{{ signInCta }}</a>
+      <div style="display: flex; flex-direction: column; gap: 22px;">
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <h1 style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 28px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600;">{{ invalidHeading }}</h1>
+          <p style="margin: 0; font-size: 14px; line-height: 1.6; color: oklch(0.48 0.008 250);">{{ invalidBody }}</p>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px; padding: 26px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.9 0.004 250);">
+          <span style="font-size: 15px; font-weight: 500;">{{ resendHeading }}</span>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <label style="font-size: 12.5px; font-weight: 500; color: oklch(0.5 0.008 250);">{{ emailLabel }}</label>
+            <input type="email" value="{{ resendEmail }}" onChange="{{ setResendEmail }}" onKeyDown="{{ resendKey }}" autocomplete="email" placeholder="{{ emailPlaceholder }}" disabled="{{ resendBusy }}" style="width: 100%; height: 44px; padding: 0 13px; border: 1px solid oklch(0.88 0.004 250); border-radius: 2px; background: oklch(0.972 0.003 240); font-size: 14px; color: oklch(0.22 0.008 250); outline: none;" style-focus="border-color: oklch(0.40 0.105 262); background: oklch(0.985 0.002 240);" />
+          </div>
+          <sc-if value="{{ hasResendNote }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 12px 14px; border-left: 2px solid {{ resendNoteColor }}; background: oklch(0.972 0.003 240);">
+              <span style="font-size: 13px; line-height: 1.55; color: {{ resendNoteColor }};">{{ resendNote }}</span>
+            </div>
+          </sc-if>
+          <button onClick="{{ resend }}" disabled="{{ resendBusy }}" style="align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border: 0; border-radius: 2px; background: oklch(0.19 0.008 250); color: oklch(0.985 0.002 240); cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500; opacity: {{ resendBtnOpacity }};" style-hover="background: oklch(0.40 0.105 262);">{{ resendBtnLabel }}</button>
+        </div>
+
+        <div>
+          <a href="Sign-In.dc.html" style="display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 26px; width: fit-content; border-radius: 2px; background: oklch(0.19 0.008 250); color: oklch(0.985 0.002 240); font-size: 13.5px; font-weight: 500;" style-hover="background: oklch(0.40 0.105 262);">{{ signInCta }}</a>
+        </div>
+      </div>
     </sc-if>
 
   </section>
@@ -54,75 +82,146 @@
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1400,&quot;height&quot;:900}}">
 const STR = {
   en: {
-    checkingText: "Confirming…",
+    checkingText: "Confirming your email…",
     confirmedLabel: "Account confirmed",
     welcomeHeading: (email) => `You're in, ${email}`,
     confirmedBody: "Your email is confirmed and you're signed in. Order history, lab reports and the weekly offsale vote are ready when you are.",
     accountCta: "Go to your account",
     browseCta: "Browse the catalogue",
-    invalidHeading: "Nothing to confirm here",
-    invalidBody: "This page only makes sense from a confirmation email link. If you already have an account, sign in below.",
+    invalidHeading: "Confirmation link not valid",
+    invalidBody: "Open the link in the confirmation email we sent you. If you already have a confirmed account, you can sign in below.",
+    invalidExpiredHeading: "Link expired or already used",
+    invalidExpiredBody: "Confirmation links expire after one hour and only work once. Request a fresh confirmation link below.",
+    invalidCodeBody: "This confirmation link could not be completed in this browser. If you signed up on another device, open the email link there — or request a new confirmation link below.",
+    invalidTypeBody: "That link is for a different action (such as a password reset), not email confirmation. Sign in below or request a confirmation link.",
+    invalidNoLinkHeading: "Open your confirmation email link",
+    invalidNoLinkBody: "This page only confirms accounts when opened from a confirmation email link. Being signed in on this browser alone is not confirmation.",
+    resendHeading: "Resend confirmation email",
+    emailLabel: "Email",
+    emailPlaceholder: "youremail@email.com",
+    resendLabel: "Send new confirmation link",
+    sendingLabel: "Sending…",
+    resendSentNote: "If an account is awaiting confirmation for that address, a new link has been sent. Check your inbox and spam folder.",
+    invalidEmailNote: "Enter a valid email address.",
+    cooldownNote: "Please wait a few seconds before requesting another link.",
     signInCta: "Go to sign in",
   },
   nl: {
-    checkingText: "Bevestigen…",
+    checkingText: "Uw e-mailadres wordt bevestigd…",
     confirmedLabel: "Account bevestigd",
     welcomeHeading: (email) => `Welkom, ${email}`,
     confirmedBody: "Uw e-mailadres is bevestigd en u bent ingelogd. Bestelgeschiedenis, labrapporten en de wekelijkse afprijsstemming staan voor u klaar.",
     accountCta: "Naar uw account",
     browseCta: "Bekijk de catalogus",
-    invalidHeading: "Niets te bevestigen hier",
-    invalidBody: "Deze pagina is alleen bedoeld voor een link uit een bevestigingsmail. Heeft u al een account, log dan hieronder in.",
+    invalidHeading: "Bevestigingslink ongeldig",
+    invalidBody: "Open de link in de bevestigingsmail die wij u hebben gestuurd. Heeft u al een bevestigd account, log dan hieronder in.",
+    invalidExpiredHeading: "Link verlopen of al gebruikt",
+    invalidExpiredBody: "Bevestigingslinks verlopen na één uur en werken maar één keer. Vraag hieronder een nieuwe bevestigingslink aan.",
+    invalidCodeBody: "Deze bevestigingslink kon niet in deze browser worden voltooid. Heeft u zich op een ander apparaat aangemeld, open de link uit de mail dan daar — of vraag hieronder een nieuwe link aan.",
+    invalidTypeBody: "Die link hoort bij een andere actie (zoals een wachtwoordreset), niet bij het bevestigen van uw e-mailadres. Log hieronder in of vraag een nieuwe bevestigingslink aan.",
+    invalidNoLinkHeading: "Open de link uit uw bevestigingsmail",
+    invalidNoLinkBody: "Deze pagina bevestigt alleen een account wanneer die vanuit een link in de bevestigingsmail wordt geopend. Alleen al ingelogd zijn op deze browser is geen bevestiging.",
+    resendHeading: "Bevestigingsmail opnieuw versturen",
+    emailLabel: "E-mail",
+    emailPlaceholder: "uwemail@email.com",
+    resendLabel: "Nieuwe bevestigingslink sturen",
+    sendingLabel: "Versturen…",
+    resendSentNote: "Als er een account wacht op bevestiging voor dat adres, is er een nieuwe link verstuurd. Controleer uw inbox en spammap.",
+    invalidEmailNote: "Vul een geldig e-mailadres in.",
+    cooldownNote: "Wacht een paar seconden voordat u een nieuwe link aanvraagt.",
     signInCta: "Naar inloggen",
   },
 };
 
 class Component extends DCLogic {
-  state = { phase: "checking", email: "" };
+  state = { phase: "checking", invalidReason: "", email: "", resendEmail: "", resendNote: "", resendOk: false, resendBusy: false };
 
   componentDidMount() {
-    const bind = () => { this.unsub = window.Funchems.subscribe(() => this.forceUpdate()); this.checkSession(); };
-    if (window.Funchems) bind();
-    else this.poll = setInterval(() => { if (window.Funchems) { clearInterval(this.poll); bind(); } }, 60);
+    this.mounted = true;
+    this.ran = false;
+    const bind = () => {
+      this.unsub = window.Funchems.subscribe(() => this.forceUpdate());
+      this.run();
+    };
+    this.poll = setInterval(() => {
+      if (window.Funchems) { clearInterval(this.poll); bind(); }
+    }, 60);
+    if (window.Funchems) { clearInterval(this.poll); bind(); }
   }
+
   componentWillUnmount() {
+    this.mounted = false;
     if (this.unsub) this.unsub();
     if (this.poll) clearInterval(this.poll);
   }
 
-  async checkSession() {
-    const db = window.Funchems;
-    const c = db.connect();
-    if (!c) { this.setState({ phase: "invalid" }); return; }
-    for (let i = 0; i < 10; i++) {
-      const { data } = await c.auth.getSession();
-      if (data.session) { this.setState({ phase: "confirmed", email: data.session.user.email }); return; }
-      await new Promise((r) => setTimeout(r, 300));
+  async waitForClient(db) {
+    for (let i = 0; i < 50; i++) {
+      if (!this.mounted) return null;
+      const c = db.connect();
+      if (c) return c;
+      await new Promise((r) => setTimeout(r, 100));
     }
-    this.setState({ phase: "invalid" });
+    return null;
+  }
+
+  async run() {
+    if (this.ran) return;
+    this.ran = true;
+    const db = window.Funchems;
+    const c = await this.waitForClient(db);
+    if (!this.mounted) return;
+    if (!c) { this.setState({ phase: "invalid", invalidReason: "invalid" }); return; }
+
+    try {
+      const res = await db.auth.verifyEmailLink("confirm");
+      if (!this.mounted) return;
+      if (res.ok) {
+        this.setState({ phase: "confirmed", email: res.email || "" });
+      } else {
+        this.setState({ phase: "invalid", invalidReason: res.reason || "invalid", email: "" });
+      }
+    } catch (e) {
+      if (this.mounted) this.setState({ phase: "invalid", invalidReason: "invalid" });
+    }
+  }
+
+  async resendLink() {
+    if (this.state.resendBusy) return;
+    const db = window.Funchems;
+    if (!db) return;
+    const L = (k) => db.t(STR, k);
+    this.setState({ resendBusy: true, resendNote: "", resendOk: false });
+    let res;
+    try { res = await db.auth.resendConfirmation(this.state.resendEmail); }
+    catch (e) { res = { ok: false, error: "Please wait a few seconds before requesting another link." }; }
+    if (!this.mounted) return;
+
+    let msg = "";
+    if (res.ok) msg = L("resendSentNote");
+    else if (res.error === "Enter a valid email address.") msg = L("invalidEmailNote");
+    else if (res.error === "Please wait a few seconds before requesting another link.") msg = L("cooldownNote");
+    else msg = String(res.error || L("invalidEmailNote"));
+
+    this.setState({ resendBusy: false, resendNote: msg, resendOk: Boolean(res.ok) });
   }
 
   renderVals() {
     const db = window.Funchems;
+    const L = (k) => (db ? db.t(STR, k) : STR.en[k]);
     const phase = this.state.phase;
-    if (!db) {
-      return {
-        checking: phase === "checking",
-        confirmed: phase === "confirmed",
-        invalid: phase === "invalid",
-        email: this.state.email,
-        checkingText: STR.en.checkingText,
-        confirmedLabel: STR.en.confirmedLabel,
-        welcomeHeading: STR.en.welcomeHeading(this.state.email),
-        confirmedBody: STR.en.confirmedBody,
-        accountCta: STR.en.accountCta,
-        browseCta: STR.en.browseCta,
-        invalidHeading: STR.en.invalidHeading,
-        invalidBody: STR.en.invalidBody,
-        signInCta: STR.en.signInCta,
-      };
-    }
-    const L = (k) => db.t(STR, k);
+    const reason = this.state.invalidReason;
+    const invalidHeading =
+      reason === "expired" ? L("invalidExpiredHeading") :
+      reason === "no_link" ? L("invalidNoLinkHeading") :
+      L("invalidHeading");
+    const invalidBody =
+      reason === "expired" ? L("invalidExpiredBody") :
+      reason === "code_exchange" ? L("invalidCodeBody") :
+      reason === "wrong_type" ? L("invalidTypeBody") :
+      reason === "no_link" ? L("invalidNoLinkBody") :
+      L("invalidBody");
+
     return {
       checking: phase === "checking",
       confirmed: phase === "confirmed",
@@ -134,8 +233,23 @@ class Component extends DCLogic {
       confirmedBody: L("confirmedBody"),
       accountCta: L("accountCta"),
       browseCta: L("browseCta"),
-      invalidHeading: L("invalidHeading"),
-      invalidBody: L("invalidBody"),
+      invalidHeading,
+      invalidBody,
+
+      resendHeading: L("resendHeading"),
+      emailLabel: L("emailLabel"),
+      emailPlaceholder: L("emailPlaceholder"),
+      resendEmail: this.state.resendEmail,
+      setResendEmail: (e) => this.setState({ resendEmail: e.target.value, resendNote: "", resendOk: false }),
+      resendKey: (e) => { if (e.key === "Enter") this.resendLink(); },
+      resend: () => this.resendLink(),
+      resendBusy: this.state.resendBusy,
+      resendBtnLabel: this.state.resendBusy ? L("sendingLabel") : L("resendLabel"),
+      resendBtnOpacity: this.state.resendBusy ? 0.6 : 1,
+      hasResendNote: Boolean(this.state.resendNote),
+      resendNote: this.state.resendNote,
+      resendNoteColor: this.state.resendOk ? "oklch(0.42 0.10 145)" : "oklch(0.5 0.13 27)",
+
       signInCta: L("signInCta"),
     };
   }

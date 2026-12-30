@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="./supabase.js"></script>
 <script src="./store-data.js"></script>
 <style>
   html, body { margin: 0; padding: 0; background: oklch(0.972 0.003 240); }
@@ -112,6 +112,10 @@ const STR = {
       "That password does not match our records.": "That password does not match our records.",
       "Enter a valid email address.": "Enter a valid email address.",
       "Use at least eight characters for the password.": "Use at least eight characters for the password.",
+      "Use at most 72 characters for the password.": "Use at most 72 characters for the password.",
+      "Choose a less common password.": "Choose a less common password — avoid common words and simple number sequences.",
+      "Please wait a few seconds before requesting another link.": "Please wait a few seconds before requesting another link.",
+      "Could not send the reset email right now. Please try again shortly.": "Could not send the reset email right now. Please try again shortly.",
       "That email already has an account. Sign in instead.": "That email already has an account. Sign in instead.",
       "Invalid login credentials": "That email and password combination does not match our records.",
     },
@@ -155,6 +159,10 @@ const STR = {
       "That password does not match our records.": "Dit wachtwoord komt niet overeen met onze gegevens.",
       "Enter a valid email address.": "Vul een geldig e-mailadres in.",
       "Use at least eight characters for the password.": "Gebruik minstens acht tekens voor het wachtwoord.",
+      "Use at most 72 characters for the password.": "Gebruik maximaal 72 tekens voor het wachtwoord.",
+      "Choose a less common password.": "Kies een minder voorspelbaar wachtwoord — vermijd gangbare woorden en simpele reeksen.",
+      "Please wait a few seconds before requesting another link.": "Wacht een paar seconden voordat u een nieuwe link aanvraagt.",
+      "Could not send the reset email right now. Please try again shortly.": "De resetmail kon nu niet worden verstuurd. Probeer het zo opnieuw.",
       "That email already has an account. Sign in instead.": "Dit e-mailadres heeft al een account. Log in plaats daarvan in.",
       "Invalid login credentials": "Deze combinatie van e-mailadres en wachtwoord komt niet overeen met onze gegevens.",
     },

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="./supabase.js"></script>
 <script src="./store-data.js"></script>
 <style>
   html, body { margin: 0; padding: 0; background: oklch(0.972 0.003 240); }
@@ -28,7 +28,6 @@
 
   <section style="max-width: 1400px; margin: 0 auto; padding: 56px clamp(16px, 3.5vw, 40px) 0;">
     <div style="display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center;">
-      <span style="font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: oklch(0.40 0.105 262);">{{ eyebrow }}</span>
       <h1 style="margin: 0; font-family: Archivo, Helvetica, sans-serif; font-size: 52px; line-height: 1; letter-spacing: -0.025em; font-weight: 600;">{{ heading }}</h1>
     </div>
   </section>
@@ -147,7 +146,6 @@
 <script type="text/x-dc" data-dc-script>
 const STR = {
   en: {
-    eyebrow: "Support replies within four hours, 7 days",
     heading: "Help Center",
     topicShippingTitle: "Shipping & cold chain",
     topicShippingBody: "Dispatch times, packaging, customs, tracking.",
@@ -193,7 +191,6 @@ const STR = {
     channelOrderNote: "Found in the dispatch email and in your account.",
   },
   nl: {
-    eyebrow: "Support reageert binnen vier uur, 7 dagen per week",
     heading: "Helpcentrum",
     topicShippingTitle: "Verzending & koelketen",
     topicShippingBody: "Verzendtijden, verpakking, douane, tracking.",
@@ -383,7 +380,6 @@ class Component extends DCLogic {
     };
 
     return {
-      eyebrow: L("eyebrow"),
       heading: L("heading"),
 
       topics: groups.map((g) => {
