@@ -786,10 +786,10 @@ class Component extends DCLogic {
   // sitting on the page.
   async checkAdmin() {
     const c = this.db.connect();
-    if (!c) { window.location.href = "Sign-In.dc.html"; return; }
+    if (!c) { window.location.replace("/Sign-In.dc.html?next=/admindb"); return; }
     const { data } = await c.auth.getSession();
     const token = data.session && data.session.access_token;
-    if (!token) { window.location.href = "Sign-In.dc.html"; return; }
+    if (!token) { window.location.replace("/Sign-In.dc.html?next=/admindb"); return; }
     const res = await fetch("/api/admin/whoami", {
       method: "POST",
       headers: { Authorization: "Bearer " + token },

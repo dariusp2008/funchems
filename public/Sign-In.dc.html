@@ -215,7 +215,11 @@ class Component extends DCLogic {
     else if (m === 1) res = await db.auth.signUp({ email: this.state.email, password: this.state.password, name: this.state.name, country: this.state.country });
     else res = await db.auth.resetPassword(this.state.email);
 
-    if (res.ok && m === 0) { window.location.href = "Account.dc.html"; return; }
+    if (res.ok && m === 0) {
+      const adminLogin = new URLSearchParams(window.location.search).get("next") === "/admindb";
+      window.location.replace(adminLogin ? "/admindb" : "/Account.dc.html");
+      return;
+    }
     const note = res.ok
       ? this.translateMessage(res.note, false) || db.t(STR, "done")
       : this.translateMessage(res.error, true);
