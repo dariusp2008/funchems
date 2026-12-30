@@ -506,8 +506,44 @@
             <strong>Product name, Price, Unit, List price</strong>
             <span>Example: Sample product, 12.50, 5 g, 15</span>
             <span>Use a decimal point. List price is optional.</span>
-            <span>{{ importUnits }}</span>
+            <span>Enter the unit as printed, for example 1g or 10mcg/pellet.</span>
             <textarea id="product-batch" rows="6" spellcheck="false" value="{{ batchText }}" onChange="{{ changeBatch }}" placeholder="Paste one product per line"></textarea>
+            <details class="adm-calculator">
+              <summary>Price &amp; discount calculator</summary>
+              <div class="adm-calc-body">
+                <sc-if value="{{ hasCalcRows }}" hint-placeholder-val="{{ false }}">
+                  <label>Use a pasted price
+                    <select value="" onChange="{{ loadPrice }}">
+                      <option value="">Choose a product</option>
+                      <sc-for list="{{ calcRows }}" as="row" hint-placeholder-count="1">
+                        <option value="{{ row.index }}">{{ row.label }}</option>
+                      </sc-for>
+                    </select>
+                  </label>
+                </sc-if>
+                <div class="adm-calc-fields">
+                  <label>Price per unit ($)<input inputmode="decimal" placeholder="0.00" value="{{ calcPrice }}" onChange="{{ setCalcPrice }}" /></label>
+                  <label>Quantity<input inputmode="numeric" value="{{ calcQty }}" onChange="{{ setCalcQty }}" /></label>
+                  <label>Discount (%)<input inputmode="decimal" value="{{ calcRate }}" onChange="{{ setCalcRate }}" /></label>
+                </div>
+                <div class="adm-calc-quick">
+                  <sc-for list="{{ calcQuantities }}" as="q" hint-placeholder-count="6">
+                    <button type="button" aria-pressed="{{ q.selected }}" onClick="{{ q.pick }}">{{ q.label }}</button>
+                  </sc-for>
+                </div>
+                <div aria-live="polite">
+                  <sc-if value="{{ calcMessage }}" hint-placeholder-val="{{ true }}">
+                    <span>{{ calcMessage }}</span>
+                  </sc-if>
+                  <sc-if value="{{ calcReady }}" hint-placeholder-val="{{ false }}">
+                    <div class="adm-calc-total"><span>Subtotal</span><span>{{ calcSubtotal }}</span></div>
+                    <div class="adm-calc-total"><span>Savings</span><span>{{ calcSavings }}</span></div>
+                    <div class="adm-calc-total"><strong>Final price</strong><strong>{{ calcTotal }}</strong></div>
+                  </sc-if>
+                </div>
+                <small>Preview only. Your product list and store prices stay unchanged.</small>
+              </div>
+            </details>
             <div role="status">{{ batchStatus }}</div>
             <sc-if value="{{ batchErrors }}" hint-placeholder-val="{{ false }}">
               <div class="adm-import-errors" role="alert">{{ batchErrors }}</div>
@@ -666,7 +702,6 @@
 // One product per line. Quoted cells may contain delimiters and doubled quotes.
 function productBatch(text, db) {
   const clean = value => String(value || "").trim().replace(/\s+/g, " ").toLowerCase();
-  const units = db.doseUnits().map(u => u.unit);
   const codes = new Set(db.data.products.map(p => clean(p.cat)));
   const key = p => clean(p.name) + "|" + clean(db.doseOf(p)).replace(/\s/g, "").replace(/grams?$/, "g");
   const seen = new Set(db.data.products.map(key));
@@ -696,15 +731,13 @@ function productBatch(text, db) {
     if (cells.length !== 3 && cells.length !== 4) return fail("Expected 4 columns, or 3 without list price.");
     const [name, sale, size, list = ""] = cells;
     if (!name) return fail("Enter a product name.");
-    const amount = size.match(/^(\d+(?:\.\d+)?)\s*(.+?)$/);
-    const doseValue = amount ? String(Number(amount[1])) : "";
-    const unit = clean(amount ? amount[2] : size).replace(/^grams?$/, "g");
-    const doseUnit = units.find(u => clean(u).replace(/^grams?$/, "g") === unit);
-    if (!doseUnit || (doseValue && !(Number(doseValue) > 0 && isFinite(Number(doseValue))))) return fail("Check the unit or quantity, e.g. 5 g.");
+    const { doseValue, doseUnit } = db.splitDose(size);
+    if (!doseUnit || !/[a-zA-Z??]/.test(doseUnit) || (doseValue && !(Number(doseValue) > 0 && Number.isFinite(+doseValue))))
+      return fail("Enter a unit with an optional positive amount.");
     if (!price.test(sale) || (list && !price.test(list)) || !Number.isFinite(+sale + +list)) return fail("Prices need non-negative numbers with up to two decimals.");
     if (list && +list && +list < +sale) return fail("List price is below selling price.");
     const product = {
-      name, doseValue, doseUnit, dose: [doseValue, doseUnit].filter(Boolean).join(" "),
+      name, doseValue, doseUnit, dose: size,
       category: db.categorySlugs()[0] || "compound", price: +sale, list: list ? +list : null, stock: 0,
       lowStockAt: 10, live: false, images: [], lot: "", body: "",
     };
@@ -714,6 +747,22 @@ function productBatch(text, db) {
     rows.push(product);
   });
   return { rows, errors };
+}
+
+function calculatePrice(price, quantity, discount) {
+  const decimal = /^\d+(?:\.\d{1,2})?$/;
+  if (!price) return { calcMessage: "Enter a unit price to calculate the total." };
+  if (!decimal.test(price)) return { calcMessage: "Use a non-negative price with up to two decimals." };
+  if (!/^\d+$/.test(quantity) || !Number.isSafeInteger(+quantity) || +quantity < 1)
+    return { calcMessage: "Enter a positive whole quantity." };
+  if (!decimal.test(discount) || +discount > 100)
+    return { calcMessage: "Enter a discount from 0 to 100% with up to two decimals." };
+  // Round the final pack price once, in cents. Savings always reconcile with the subtotal.
+  const subtotal = Math.round(+price * 100) * +quantity;
+  if (!Number.isSafeInteger(subtotal * 10000)) return { calcMessage: "This total is too large." };
+  const total = Math.round(subtotal * (10000 - Math.round(+discount * 100)) / 10000);
+  const money = cents => "$" + (cents / 100).toFixed(2);
+  return { calcReady: true, calcSubtotal: money(subtotal), calcSavings: money(subtotal - total), calcTotal: money(total) };
 }
 
 class Component extends DCLogic {
@@ -982,7 +1031,7 @@ class Component extends DCLogic {
       wide: [["body", "Product description"]],
       fields: [
         ["cat", "Cat. no."], ["name", "Name"],
-        ["doseValue", "Strength"], ["doseUnit", "Unit", { options: this.db.doseUnits().map((u) => u.unit) }],
+        ["doseValue", "Strength"], ["doseUnit", "Unit", { options: [...new Set([...this.db.doseUnits().map(u => u.unit), ...this.db.data.products.map(p => p.doseUnit).filter(Boolean)])] }],
         ["category", "Type", { options: catSlugs }],
         ["price", "Price $", { type: "number" }], ["list", "List price $", { type: "number" }],
         ["stock", "Stock", { type: "number" }], ["lowStockAt", "Low at", { type: "number" }],
@@ -1225,6 +1274,7 @@ class Component extends DCLogic {
     const db = this.db;
     const d = db.data;
     const pane = this.panes[this.state.pane];
+    const { calcPrice = "", calcQty = "1", calcRate = "0" } = this.state;
     const batchText = this.state.batchText || "";
     const batch = pane.key === "products" && batchText.trim() ? productBatch(batchText, db) : { rows: [], errors: [] };
     const m = db.metrics();
@@ -1316,7 +1366,21 @@ class Component extends DCLogic {
       isProducts: pane.key === "products",
       batchText,
       changeBatch: e => this.setState({ batchText: e.target.value, batchMessage: "" }),
-      importUnits: "Units: " + db.doseUnits().map(u => u.unit).join(", ") + " (g = grams)",
+      calcPrice, calcQty, calcRate,
+      ...calculatePrice(calcPrice, calcQty, calcRate),
+      setCalcPrice: e => this.setState({ calcPrice: e.target.value }),
+      setCalcQty: e => this.setState({ calcQty: e.target.value }),
+      setCalcRate: e => this.setState({ calcRate: e.target.value }),
+      calcQuantities: ["1", "2", "5", "10", "20", "25"].map(label => ({
+        label, selected: String(calcQty === label), pick: () => this.setState({ calcQty: label }),
+      })),
+      hasCalcRows: batch.rows.length > 0,
+      calcRows: batch.rows.map((p, i) => ({ index: String(i), label: p.name + " / " + p.dose + " / $" + p.price.toFixed(2) })),
+      loadPrice: e => {
+        const row = batch.rows[e.target.value];
+        if (row) this.setState({ calcPrice: row.price.toFixed(2) });
+      },
+
       batchStatus: this.state.batchMessage || (batch.errors.length ? "Fix all errors before adding products." : ""),
       batchErrors: batch.errors.join("\n"),
       batchPreview: batch.rows.map(p => [

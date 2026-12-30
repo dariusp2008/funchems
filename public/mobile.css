@@ -802,3 +802,16 @@
 @media (max-width: 600px) {
   .adm-import-body button { justify-self: stretch; }
 }
+
+.adm-calculator { background: #f4f6f8; border: 1px solid #dfe2e6; }
+.adm-calculator summary { padding: 12px; }
+.adm-calc-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 4px 12px 14px; }
+.adm-calc-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr)); gap: 10px; }
+.adm-calculator label { display: grid; gap: 5px; font-size: 13px; min-width: 0; }
+.adm-calculator input, .adm-calculator select { width: 100%; padding: 10px; background: white; border: 1px solid #ccd2db; font: inherit; min-height: 44px; }
+.adm-calc-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.adm-calc-quick button { min-width: 44px; padding: 6px 12px; border: 1px solid #ccd2db; color: #233451; background: white; }
+.adm-calc-quick button[aria-pressed="true"] { color: white; background: #233451; }
+.adm-calc-total { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; font-variant-numeric: tabular-nums; }
+.adm-calc-total:last-child { border-top: 1px solid #ccd2db; margin-top: 5px; padding-top: 10px; font-size: 18px; }
+.adm-calculator small { color: #525966; }

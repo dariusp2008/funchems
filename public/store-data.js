@@ -102,7 +102,7 @@
   function toProductRow(p) {
     return {
       cat: p.cat, name: p.name,
-      dose: (p.doseValue || p.doseUnit) ? [p.doseValue, p.doseUnit].filter(Boolean).join(" ") : (p.dose || ""),
+      dose: db.doseOf(p),
       category: p.category || "compound", price: Number(p.price) || 0,
       list_price: p.list != null && p.list !== "" ? Number(p.list) : null,
       stock: Number(p.stock) || 0, low_stock_at: Number(p.lowStockAt) || 10,
@@ -117,13 +117,7 @@
   }
   function fromProductRow(row) {
     const { list_price, low_stock_at, ...rest } = row;
-    const dose = (row.dose || "").trim();
-    const unit = db.data.content.doseUnits.find(u => dose === u.unit || dose.endsWith(" " + u.unit));
-    if (unit) {
-      rest.doseUnit = unit.unit;
-      rest.doseValue = dose.slice(0, -unit.unit.length).trim();
-    }
-    return { ...rest, list: list_price, lowStockAt: low_stock_at };
+    return { ...rest, ...db.splitDose(row.dose), list: list_price, lowStockAt: low_stock_at };
   }
 
   function toDiscountRow(d) {
@@ -661,9 +655,17 @@
     },
 
     /* ---- Products ------------------------------------------------------- */
+    splitDose(label) {
+      const match = String(label || "").trim().match(/^(\d+(?:\.\d+)?)?\s*(.*)$/);
+      return { doseValue: match[1] || "", doseUnit: match[2] };
+    },
     doseOf(p) {
       if (!p) return "";
-      if (p.doseValue || p.doseUnit) return [p.doseValue, p.doseUnit].filter(Boolean).join(" ");
+      if (p.doseValue || p.doseUnit) {
+        const original = this.splitDose(p.dose);
+        if (original.doseValue === p.doseValue && original.doseUnit === p.doseUnit) return p.dose;
+        return [p.doseValue, p.doseUnit].filter(Boolean).join(" ");
+      }
       return p.dose || "";
     },
     products(opts) {
