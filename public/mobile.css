@@ -775,3 +775,30 @@
   .fc-empty-box { text-align: center; }
   .fc-empty-box > span:first-child { font-size: 24px !important; }
 }
+
+/* Catalogue bulk entry */
+.adm-import {
+  background: oklch(0.985 0.002 240);
+  border: 1px solid oklch(0.9 0.004 250);
+  border-radius: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.adm-import summary { padding: 16px 20px; cursor: pointer; font-weight: 500; }
+.adm-import-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 0 18px 18px; font-size: 14px; line-height: 1.5; }
+.adm-import-body > span { color: #525966; }
+.adm-import-body textarea, .adm-import-preview, .adm-import-errors {
+  font: 13px/1.6 'IBM Plex Mono', monospace;
+  white-space: pre-wrap;
+  background: #f4f6f8;
+  border: 1px solid #dfe2e6;
+  padding: 12px;
+  max-height: 280px;
+  overflow: auto;
+  resize: vertical;
+}
+.adm-import-errors { color: #952f24; background: #fff5f3; }
+.adm-import-body button { justify-self: start; padding: 12px 20px; min-height: 44px; background: #12161d; border: 0; color: white; cursor: pointer; font: inherit; }
+@media (max-width: 600px) {
+  .adm-import-body button { justify-self: stretch; }
+}

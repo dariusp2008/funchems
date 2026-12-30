@@ -32,7 +32,7 @@
     </div>
     <span style="font-size: 11.5px; color: oklch(0.56 0.008 250);">{{ sizeLine }}</span>
     <sc-if value="{{ hasLot }}" hint-placeholder-val="{{ true }}">
-      <span style="font-size: 11.5px; color: oklch(0.56 0.008 250);">{{ lotLabel }} <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; color: oklch(0.42 0.008 250);">{{ lot }}</span>, {{ purity }} {{ assayedLabel }}</span>
+      <span style="font-size: 11.5px; color: oklch(0.56 0.008 250);">{{ lotLabel }} <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; color: oklch(0.42 0.008 250);">{{ lot }}</span></span>
     </sc-if>
     <div style="display: flex; align-items: baseline; gap: 9px; margin-top: 6px;">
       <span style="font-size: 12.5px; color: oklch(0.56 0.008 250);">{{ fromLabel }}</span>
@@ -56,9 +56,7 @@ const STR = {
     inStock: "In stock",
     wishTitle: "Save for later",
     lotLabel: "Lot",
-    assayedLabel: "assayed",
     from: "from",
-    sizesInStock: (inStock, total) => inStock + " of " + total + " sizes in stock",
     sizesLine: (count, first, last) => count + " sizes, " + first + " to " + last,
     chooseSize: "Choose a size",
     viewProduct: "View product",
@@ -70,9 +68,7 @@ const STR = {
     inStock: "Op voorraad",
     wishTitle: "Bewaren voor later",
     lotLabel: "Lot",
-    assayedLabel: "getest",
     from: "vanaf",
-    sizesInStock: (inStock, total) => inStock + " van " + total + " maten op voorraad",
     sizesLine: (count, first, last) => count + " maten, " + first + " tot " + last,
     chooseSize: "Kies een maat",
     viewProduct: "Bekijk product",
@@ -106,7 +102,6 @@ class Component extends DCLogic {
     const prices = variants.map((v) => db.effectivePrice(v));
     const unit = many ? Math.min.apply(null, prices) : db.effectivePrice(p);
     const off = db.discountPct(p);
-    const state = db.stockLabel(p);
     const out = many ? !variants.some((v) => v.stock > 0) : p.stock <= 0;
     const wished = db.cart.wished(p.cat);
 
@@ -121,11 +116,9 @@ class Component extends DCLogic {
       name: p.name,
       sizeLine,
       fromLabel: many ? L("from") : "",
-      hasLot: !many && Boolean(p.lot && p.purity),
+      hasLot: !many && Boolean(p.lot),
       lot: p.lot,
-      purity: p.purity,
       lotLabel: L("lotLabel"),
-      assayedLabel: L("assayedLabel"),
       price: db.money(unit),
       list: db.money(p.list),
       hasList: !many && p.list > unit,
@@ -134,8 +127,8 @@ class Component extends DCLogic {
       isOut: out,
       outOfStockText: L("outOfStock"),
       border: out ? "oklch(0.93 0.004 250)" : "oklch(0.9 0.004 250)",
-      stockLabel: out ? L("outOfStock") : many ? L("sizesInStock")(variants.filter((v) => v.stock > 0).length, variants.length) : (db.data.settings.showStockCounts ? state.label : L("inStock")),
-      stockColor: state.tone === "out" ? "oklch(0.5 0.13 25)" : state.tone === "low" ? "oklch(0.55 0.14 60)" : "oklch(0.5 0.11 145)",
+      stockLabel: out ? L("outOfStock") : L("inStock"),
+      stockColor: out ? "oklch(0.5 0.13 25)" : "oklch(0.5 0.11 145)",
 
       wishFill: wished ? "oklch(0.40 0.105 262)" : "none",
       wishColor: wished ? "oklch(0.40 0.105 262)" : "oklch(0.6 0.006 250)",

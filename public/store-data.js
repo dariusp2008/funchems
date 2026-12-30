@@ -110,8 +110,19 @@
       sort: Number(p.sort) || 0, images: p.images || [], body: p.body || null,
     };
   }
+  const grams = { id: "du10", unit: "g", label: "Grams", example: "5 g", live: true };
+  function ensureGrams(content) {
+    const units = content.doseUnits || [];
+    if (!units.some(u => /^(g|grams?)$/i.test(u.unit))) content.doseUnits = [...units, { ...grams }];
+  }
   function fromProductRow(row) {
     const { list_price, low_stock_at, ...rest } = row;
+    const dose = (row.dose || "").trim();
+    const unit = db.data.content.doseUnits.find(u => dose === u.unit || dose.endsWith(" " + u.unit));
+    if (unit) {
+      rest.doseUnit = unit.unit;
+      rest.doseValue = dose.slice(0, -unit.unit.length).trim();
+    }
     return { ...rest, list: list_price, lowStockAt: low_stock_at };
   }
 
@@ -199,7 +210,6 @@
         cryptoDiscount: 8,
         lowStockThreshold: 10,
         holdOverStock: true,
-        showStockCounts: true,
         dispatchCutoff: "14:00 CET",
         wallets: { EVM: "" },
         walletHoldMinutes: 30,
@@ -222,6 +232,7 @@
         ],
         tierNote: "Quantity tiers on different compounds stack on top of these per-line rates.",
         doseUnits: [
+          { ...grams },
           { id: "du1", unit: "mg/mL", label: "Injectable, mg per mL", example: "250 mg/mL", live: true },
           { id: "du2", unit: "mg/tablet", label: "Oral tablet", example: "10 mg/tablet", live: true },
           { id: "du3", unit: "mg/vial", label: "Injectable compound", example: "5 mg/vial", live: true },
@@ -442,6 +453,7 @@
   function merge(base, saved) {
     const out = { ...base, ...saved };
     out.content = { ...base.content, ...(saved && saved.content) };
+    ensureGrams(out.content);
     out.settings = { ...base.settings, ...(saved && saved.settings) };
     out.votes = { ...base.votes, ...(saved && saved.votes) };
     return out;
@@ -612,6 +624,7 @@
         }
       }
 
+      ensureGrams(this.data.content);
       const tables = { products: "products", discounts: "discounts", orders: "orders", customers: "customers", labReports: "lab_reports", reviews: "reviews" };
       const fromRow = { products: fromProductRow, discounts: fromDiscountRow, labReports: fromLabReportRow, reviews: fromReviewRow };
       for (const [key, table] of Object.entries(tables)) {
@@ -1122,6 +1135,10 @@
       const eff = this.effectivePrice(p);
       if (!p.list || p.list <= eff) return 0;
       return Math.round((1 - eff / p.list) * 100);
+    },
+    availability(p) {
+      if (this.lang() === "nl") return p.stock > 0 ? "Op voorraad" : "Niet op voorraad";
+      return p.stock > 0 ? "In stock" : "Out of stock";
     },
     stockLabel(p) {
       const nl = this.lang() === "nl";

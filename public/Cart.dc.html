@@ -177,7 +177,7 @@ const STR = {
     checkoutLabel: "Checkout",
     tierTitle: (need, value) => "Add " + need + " more compound" + (need > 1 ? "s" : "") + " for −" + value + "%",
     tierBody: (label) => label + " applies to the whole order, no code needed.",
-    onlyInStock: (n) => "only " + n + " in stock",
+    quantityUnavailable: "Requested quantity unavailable",
     codeApplied: "Code applied to this order.",
     codeInvalid: "That code is not recognised.",
     codeUnmet: "That code needs a larger order to unlock.",
@@ -215,7 +215,7 @@ const STR = {
     checkoutLabel: "Afrekenen",
     tierTitle: (need, value) => "Voeg nog " + need + " verbinding" + (need > 1 ? "en" : "") + " toe voor −" + value + "%",
     tierBody: (label) => label + " geldt voor de hele bestelling, geen code nodig.",
-    onlyInStock: (n) => "nog maar " + n + " op voorraad",
+    quantityUnavailable: "Gevraagd aantal niet beschikbaar",
     codeApplied: "Code toegepast op deze bestelling.",
     codeInvalid: "Die code wordt niet herkend.",
     codeUnmet: "Voor die code is een grotere bestelling nodig.",
@@ -283,7 +283,6 @@ class Component extends DCLogic {
       countLine: lines.length ? L("countLine")(db.cart.count(), pr.distinct) : L("nothingHereYet"),
       isEmpty: lines.length === 0,
       lines: lines.map((l) => {
-        const state = db.stockLabel(l.product);
         return {
           name: l.product.name,
           href: "Product-Detail.dc.html?p=" + l.cat,
@@ -293,7 +292,7 @@ class Component extends DCLogic {
           total: db.money(l.lineTotal),
           wasTotal: db.money(l.lineList),
           hasWas: l.lineList > l.lineTotal,
-          stockNote: l.qty > l.product.stock ? L("onlyInStock")(l.product.stock) : state.tone === "low" ? state.label : "",
+          stockNote: l.qty > l.product.stock ? L("quantityUnavailable") : "",
           stockColor: l.qty > l.product.stock ? "oklch(0.5 0.13 25)" : "oklch(0.55 0.14 60)",
           inc: () => db.cart.setQty(l.cat, l.qty + 1),
           dec: () => (l.qty <= 1 ? db.cart.remove(l.cat) : db.cart.setQty(l.cat, l.qty - 1)),

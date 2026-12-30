@@ -498,6 +498,31 @@
         </div>
       </sc-if>
 
+      <sc-if value="{{ isProducts }}" hint-placeholder-val="{{ false }}">
+        <details class="adm-import">
+          <summary>Bulk add products</summary>
+          <div class="adm-import-body">
+            <label for="product-batch">Paste CSV or spreadsheet rows in this order</label>
+            <strong>Product name, Price, Unit, List price</strong>
+            <span>Example: Sample product, 12.50, 5 g, 15</span>
+            <span>Use a decimal point. List price is optional.</span>
+            <span>{{ importUnits }}</span>
+            <textarea id="product-batch" rows="6" spellcheck="false" value="{{ batchText }}" onChange="{{ changeBatch }}" placeholder="Paste one product per line"></textarea>
+            <div role="status">{{ batchStatus }}</div>
+            <sc-if value="{{ batchErrors }}" hint-placeholder-val="{{ false }}">
+              <div class="adm-import-errors" role="alert">{{ batchErrors }}</div>
+            </sc-if>
+            <sc-if value="{{ batchPreview }}" hint-placeholder-val="{{ false }}">
+              <div class="adm-import-preview">{{ batchPreview }}</div>
+            </sc-if>
+            <sc-if value="{{ canImport }}" hint-placeholder-val="{{ false }}">
+              <span>Products will be saved as hidden. Set inventory before making them live.</span>
+              <button type="button" onClick="{{ addBatch }}">{{ batchButton }}</button>
+            </sc-if>
+          </div>
+        </details>
+      </sc-if>
+
       <sc-if value="{{ isList }}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; flex-direction: column; gap: 26px;">
           <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
@@ -638,6 +663,59 @@
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
+// One product per line. Quoted cells may contain delimiters and doubled quotes.
+function productBatch(text, db) {
+  const clean = value => String(value || "").trim().replace(/\s+/g, " ").toLowerCase();
+  const units = db.doseUnits().map(u => u.unit);
+  const codes = new Set(db.data.products.map(p => clean(p.cat)));
+  const key = p => clean(p.name) + "|" + clean(db.doseOf(p)).replace(/\s/g, "").replace(/grams?$/, "g");
+  const seen = new Set(db.data.products.map(key));
+  const rows = [], errors = [];
+  const lines = text.trim().split(/\r?\n/);
+  const sep = lines[0].includes("\t") ? "\t" : lines[0].includes(";") ? ";" : ",";
+  const price = /^\d+(?:\.\d{1,2})?$/;
+  let next = 1;
+  lines.forEach((line, i) => {
+    if (!line.trim()) return;
+    const fail = msg => errors.push("Row " + (i + 1) + " - " + msg);
+    const cells = [];
+    let cell = "", quoted = false;
+    for (let j = 0; j < line.length; j++) {
+      const ch = line[j];
+      if (ch === '"') {
+        if (quoted && line[j + 1] === '"') { cell += '"'; j++; }
+        else quoted = !quoted;
+      } else if (!quoted && ch === sep) {
+        cells.push(cell.trim());
+        cell = "";
+      } else cell += ch;
+    }
+    cells.push(cell.trim());
+    if (quoted) return fail("Close the quoted field.");
+    if (!i && /^(product name|product|name)$/i.test(cells[0]) && /^price/i.test(cells[1])) return;
+    if (cells.length !== 3 && cells.length !== 4) return fail("Expected 4 columns, or 3 without list price.");
+    const [name, sale, size, list = ""] = cells;
+    if (!name) return fail("Enter a product name.");
+    const amount = size.match(/^(\d+(?:\.\d+)?)\s*(.+?)$/);
+    const doseValue = amount ? String(Number(amount[1])) : "";
+    const unit = clean(amount ? amount[2] : size).replace(/^grams?$/, "g");
+    const doseUnit = units.find(u => clean(u).replace(/^grams?$/, "g") === unit);
+    if (!doseUnit || (doseValue && !(Number(doseValue) > 0 && isFinite(Number(doseValue))))) return fail("Check the unit or quantity, e.g. 5 g.");
+    if (!price.test(sale) || (list && !price.test(list)) || !Number.isFinite(+sale + +list)) return fail("Prices need non-negative numbers with up to two decimals.");
+    if (list && +list && +list < +sale) return fail("List price is below selling price.");
+    const product = {
+      name, doseValue, doseUnit, dose: [doseValue, doseUnit].filter(Boolean).join(" "),
+      category: db.categorySlugs()[0] || "compound", price: +sale, list: list ? +list : null, stock: 0,
+      lowStockAt: 10, live: false, images: [], lot: "", body: "",
+    };
+    if (seen.has(key(product))) return fail("Duplicate name and unit for " + name + " " + product.dose + ".");
+    seen.add(key(product));
+    do { product.cat = "FC-" + String(next++).padStart(4, "0"); } while (codes.has(clean(product.cat)));
+    rows.push(product);
+  });
+  return { rows, errors };
+}
+
 class Component extends DCLogic {
   state = {
     pane: 0, dirty: false, confirm: null, openOrder: null,
@@ -908,9 +986,9 @@ class Component extends DCLogic {
         ["category", "Type", { options: catSlugs }],
         ["price", "Price $", { type: "number" }], ["list", "List price $", { type: "number" }],
         ["stock", "Stock", { type: "number" }], ["lowStockAt", "Low at", { type: "number" }],
-        ["purity", "Purity"], ["lot", "Current lot"],
+        ["lot", "Current lot"],
       ],
-      blank: { cat: "NEW-1", name: "New compound", doseValue: "5 mg", doseUnit: "mg/vial", dose: "5 mg/vial", category: "compound", price: 0, list: 0, stock: 0, lowStockAt: 10, purity: "", lot: "", body: "", live: false },
+      blank: { cat: "NEW-1", name: "New compound", doseValue: "5", doseUnit: "mg/vial", dose: "5 mg/vial", category: "compound", price: 0, list: 0, stock: 0, lowStockAt: 10, lot: "", body: "", live: false },
     })];
 
     if (key === "tiers") return [
@@ -1022,8 +1100,8 @@ class Component extends DCLogic {
       metaColor: (r) => (r.fileUrl ? "oklch(0.45 0.11 145)" : "oklch(0.55 0.14 60)"),
       images: false,
       wide: [["fileUrl", "Report file (link, or attach)", "file", "fileName"]],
-      fields: [["lot", "Lot"], ["productCat", "Compound", { options: codes }], ["method", "Method", { options: ["HPLC + MS", "HPLC", "NMR", "Endotoxin"] }], ["purity", "Purity"], ["reportedOn", "Reported", { type: "date" }], ["fileName", "File name"]],
-      blank: { lot: "26-0000", productCat: codes[0] || "", method: "HPLC + MS", purity: "", reportedOn: this.db.today(), fileName: "", fileUrl: "", live: false },
+      fields: [["lot", "Lot"], ["productCat", "Compound", { options: codes }], ["method", "Method", { options: ["HPLC + MS", "HPLC", "NMR", "Endotoxin"] }], ["reportedOn", "Reported", { type: "date" }], ["fileName", "File name"]],
+      blank: { lot: "26-0000", productCat: codes[0] || "", method: "HPLC + MS", reportedOn: this.db.today(), fileName: "", fileUrl: "", live: false },
     })];
 
     if (key === "reviews") return [this.group("reviews", {
@@ -1147,6 +1225,8 @@ class Component extends DCLogic {
     const db = this.db;
     const d = db.data;
     const pane = this.panes[this.state.pane];
+    const batchText = this.state.batchText || "";
+    const batch = pane.key === "products" && batchText.trim() ? productBatch(batchText, db) : { rows: [], errors: [] };
     const m = db.metrics();
     const sections = ["Operations", "Catalogue", "Pricing", "Content", "Trust", "System"];
     const codes = d.products.map((p) => p.cat);
@@ -1233,6 +1313,26 @@ class Component extends DCLogic {
       isDiscounts: pane.kind === "discounts",
       isVotes: pane.kind === "votes",
       isSettings: pane.kind === "settings",
+      isProducts: pane.key === "products",
+      batchText,
+      changeBatch: e => this.setState({ batchText: e.target.value, batchMessage: "" }),
+      importUnits: "Units: " + db.doseUnits().map(u => u.unit).join(", ") + " (g = grams)",
+      batchStatus: this.state.batchMessage || (batch.errors.length ? "Fix all errors before adding products." : ""),
+      batchErrors: batch.errors.join("\n"),
+      batchPreview: batch.rows.map(p => [
+        p.cat, p.name, p.dose, "$" + p.price.toFixed(2),
+        p.list == null ? "" : "List $" + p.list.toFixed(2)
+      ].filter(Boolean).join("  /  ")).join("\n"),
+      canImport: batch.rows.length > 0 && !batch.errors.length,
+      batchButton: "Add " + batch.rows.length + (batch.rows.length === 1 ? " product" : " products"),
+      addBatch: () => {
+        const { rows, errors } = productBatch(this.state.batchText || "", db);
+        if (!rows.length || errors.length) return;
+        this.edit(data => {
+          data.products = rows.map(p => ({ ...p, id: db.uid("pr") })).concat(data.products);
+        });
+        this.setState({ batchText: "", batchMessage: "Added " + rows.length + " hidden " + (rows.length === 1 ? "product." : "products.") });
+      },
       isList: pane.kind === "list",
       groups: pane.kind === "list" ? this.groupsFor(pane.key) : [],
 
@@ -1490,7 +1590,6 @@ class Component extends DCLogic {
           fields: [
             setting("storeName", "Store name", "Header, invoices, order emails."),
             setting("dispatchCutoff", "Dispatch cutoff", "Same-day dispatch before this time."),
-            setting("showStockCounts", "Show stock counts", "Print remaining units on product cards.", { toggle: true, onLabel: "Shown", offLabel: "Hidden" }),
           ],
         },
         {

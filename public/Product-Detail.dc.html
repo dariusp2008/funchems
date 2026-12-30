@@ -41,7 +41,7 @@
           <span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: oklch(0.6 0.006 250);">{{ noPhotoLabel }}</span>
         </sc-if>
         <sc-if value="{{ hasBadge }}" hint-placeholder-val="{{ true }}">
-          
+
         </sc-if>
       </div>
       <div class="fc-pd-thumbs" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 90px), 1fr)); gap: 12px;">
@@ -55,7 +55,6 @@
       <div style="display: flex; flex-direction: column;">
         <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
           <span style="font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: oklch(0.40 0.105 262);">{{ cat }}</span>
-          <span style="font-size: 12.5px; color: oklch(0.55 0.008 250);">{{ typeLabel }}</span>
         </div>
         <h1 class="fc-pd-title" style="margin: 12px 0 0; font-family: Archivo, Helvetica, sans-serif; font-size: 33px; line-height: 1.06; letter-spacing: -0.02em; font-weight: 600;">{{ name }}</h1>
       </div>
@@ -94,8 +93,8 @@
         </div>
       </sc-if>
 
-      <div class="fc-pd-specs" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
-        <sc-for list="{{ specs }}" as="s" hint-placeholder-count="4">
+      <div class="fc-pd-specs" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 12px;">
+        <sc-for list="{{ specs }}" as="s" hint-placeholder-count="3">
           <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: oklch(0.985 0.002 240); border: 1px solid oklch(0.91 0.004 250);">
             <span style="font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: oklch(0.56 0.008 250);">{{ s.label }}</span>
             <span style="font-size: 13.5px;">{{ s.value }}</span>
@@ -191,10 +190,8 @@ const STR = {
     sizeLabel: "Size",
     notifyMeLabel: "Notify me",
     saveLabel: (saving) => "save " + saving,
-    typeLabel: { blend: "Blend, multi-compound", accessory: "Consumable", single: "Single compound" },
     cryptoLine: (price, off) => "Pay in crypto: " + price + " per kit (−" + off + "%)",
     specDosage: "Dosage",
-    specPurity: "Purity",
     specLot: "Current lot",
     specForm: "Form",
     formValue: "Lyophilised powder",
@@ -232,10 +229,8 @@ const STR = {
     sizeLabel: "Formaat",
     notifyMeLabel: "Breng mij op de hoogte",
     saveLabel: (saving) => "bespaar " + saving,
-    typeLabel: { blend: "Mix, meerdere verbindingen", accessory: "Verbruiksartikel", single: "Enkele verbinding" },
     cryptoLine: (price, off) => "Betalen met crypto: " + price + " per kit (−" + off + "%)",
     specDosage: "Dosering",
-    specPurity: "Zuiverheid",
     specLot: "Huidige partij",
     specForm: "Vorm",
     formValue: "Gevriesdroogd poeder",
@@ -288,7 +283,7 @@ class Component extends DCLogic {
 
     const unit = db.effectivePrice(p);
     const off = db.discountPct(p);
-    const state = db.stockLabel(p);
+
     const out = p.stock <= 0;
     const pr = db.pricing();
     const related = db.products({ liveOnly: true }).filter((x) => x.cat !== p.cat && x.category === p.category).slice(0, 4);
@@ -307,7 +302,6 @@ class Component extends DCLogic {
       notifyMeLabel: L("notifyMeLabel"),
       cat: p.cat,
       name: p.name,
-      typeLabel: p.category === "blend" ? L("typeLabel").blend : p.category === "accessory" ? L("typeLabel").accessory : L("typeLabel").single,
       mainImage: (p.images || [])[this.state.thumb] ? "url(" + p.images[this.state.thumb] + ")" : ((p.images || [])[0] ? "url(" + p.images[0] + ")" : "none"),
       noImage: (p.images || []).length === 0,
       hasBadge: off > 0,
@@ -317,8 +311,8 @@ class Component extends DCLogic {
         border: i === this.state.thumb ? "oklch(0.40 0.105 262)" : "oklch(0.9 0.004 250)",
       })),
 
-      stockLabel: state.label,
-      stockColor: state.tone === "out" ? "oklch(0.5 0.13 25)" : state.tone === "low" ? "oklch(0.55 0.14 60)" : "oklch(0.45 0.11 145)",
+      stockLabel: db.availability(p),
+      stockColor: out ? "oklch(0.5 0.13 25)" : "oklch(0.45 0.11 145)",
 
       price: db.money(unit),
       list: db.money(p.list),
@@ -330,10 +324,9 @@ class Component extends DCLogic {
 
       specs: [
         { label: L("specDosage"), value: p.dose },
-        { label: L("specPurity"), value: p.purity || "" },
         { label: L("specLot"), value: p.lot || "" },
         { label: L("specForm"), value: L("formValue") },
-      ],
+      ].filter(spec => spec.value),
 
       qty: this.state.qty,
       inc: () => this.setState((s) => ({ qty: Math.min(Math.max(1, p.stock || 99), s.qty + 1) })),
