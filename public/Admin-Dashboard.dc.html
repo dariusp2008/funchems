@@ -503,9 +503,15 @@
           <summary>Bulk add products</summary>
           <div class="adm-import-body">
             <label for="product-batch">Paste CSV or spreadsheet rows in this order</label>
-            <strong>Product name, Price, Unit, List price</strong>
+            <strong>Product name, Price, Unit, List price, Category</strong>
             <span>Example: Sample product, 12.50, 5 g, 15</span>
-            <span>Use a decimal point. List price is optional.</span>
+            <span>Use a decimal point. List price and category are optional. Leave list price blank to enter just a category, for example Sample product, 12.50, 5 g, , blend</span>
+            <label for="batch-category">Default category for rows without a category</label>
+            <select id="batch-category" value="{{ batchCategory }}" onChange="{{ changeBatchCategory }}">
+              <sc-for list="{{ batchCategories }}" as="category" hint-placeholder-count="3">
+                <option value="{{ category }}">{{ category }}</option>
+              </sc-for>
+            </select>
             <span>Enter the unit as printed, for example 1g or 10mcg/pellet.</span>
             <textarea id="product-batch" rows="6" spellcheck="false" value="{{ batchText }}" onChange="{{ changeBatch }}" placeholder="Paste one product per line"></textarea>
             <details class="adm-calculator">
@@ -700,7 +706,8 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 // One product per line. Quoted cells may contain delimiters and doubled quotes.
-function productBatch(text, db) {
+function productBatch(text, db, defaultCategory) {
+  const categories = db.categorySlugs();
   const clean = value => String(value || "").trim().replace(/\s+/g, " ").toLowerCase();
   const codes = new Set(db.data.products.map(p => clean(p.cat)));
   const key = p => clean(p.name) + "|" + clean(db.doseOf(p)).replace(/\s/g, "").replace(/grams?$/, "g");
@@ -728,8 +735,11 @@ function productBatch(text, db) {
     cells.push(cell.trim());
     if (quoted) return fail("Close the quoted field.");
     if (!i && /^(product name|product|name)$/i.test(cells[0]) && /^price/i.test(cells[1])) return;
-    if (cells.length !== 3 && cells.length !== 4) return fail("Expected 4 columns, or 3 without list price.");
-    const [name, sale, size, list = ""] = cells;
+    if (cells.length < 3 || cells.length > 5) return fail("Expected 3 to 5 columns.");
+    const [name, sale, size, list = "", slug = ""] = cells;
+    const requested = slug || defaultCategory || categories[0];
+    const category = categories.find(c => clean(c) === clean(requested));
+    if (!category) return fail(requested ? "Unknown category: " + requested : "Add a category in Catalogue first.");
     if (!name) return fail("Enter a product name.");
     const { doseValue, doseUnit } = db.splitDose(size);
     if (!doseUnit || !/[a-zA-Z??]/.test(doseUnit) || (doseValue && !(Number(doseValue) > 0 && Number.isFinite(+doseValue))))
@@ -738,7 +748,7 @@ function productBatch(text, db) {
     if (list && +list && +list < +sale) return fail("List price is below selling price.");
     const product = {
       name, doseValue, doseUnit, dose: size,
-      category: db.categorySlugs()[0] || "compound", price: +sale, list: list ? +list : null, stock: 0,
+      category, price: +sale, list: list ? +list : null, stock: 0,
       lowStockAt: 10, live: false, images: [], lot: "", body: "",
     };
     if (seen.has(key(product))) return fail("Duplicate name and unit for " + name + " " + product.dose + ".");
@@ -1016,7 +1026,7 @@ class Component extends DCLogic {
     const codes = this.db.data.products.map((p) => p.cat);
     const catSlugs = this.db.categorySlugs();
     if (key === "categories") return [this.group("content.categories", {
-      title: "Categories", subtitle: "Shown as filters on the shop page and as the Type field on every product. Deleting a category leaves its products in place, reassign them first.", addLabel: "Add category", images: false,
+      title: "Categories", subtitle: "Shown as filters on the shop page and as the Category field on every product. Deleting a category leaves its products in place, reassign them first.", addLabel: "Add category", images: false,
       heading: (r) => (r.label || "Untitled category") + ", " + this.db.categoryCount(r.slug) + " products",
       meta: (r) => (r.slug ? "slug: " + r.slug : "needs a slug"),
       wide: [["blurb", "Short description", "text"]],
@@ -1032,12 +1042,12 @@ class Component extends DCLogic {
       fields: [
         ["cat", "Cat. no."], ["name", "Name"],
         ["doseValue", "Strength"], ["doseUnit", "Unit", { options: [...new Set([...this.db.doseUnits().map(u => u.unit), ...this.db.data.products.map(p => p.doseUnit).filter(Boolean)])] }],
-        ["category", "Type", { options: catSlugs }],
+        ["category", "Category", { options: catSlugs }],
         ["price", "Price $", { type: "number" }], ["list", "List price $", { type: "number" }],
         ["stock", "Stock", { type: "number" }], ["lowStockAt", "Low at", { type: "number" }],
         ["lot", "Current lot"],
       ],
-      blank: { cat: "NEW-1", name: "New compound", doseValue: "5", doseUnit: "mg/vial", dose: "5 mg/vial", category: "compound", price: 0, list: 0, stock: 0, lowStockAt: 10, lot: "", body: "", live: false },
+      blank: { cat: "NEW-1", name: "New compound", doseValue: "5", doseUnit: "mg/vial", dose: "5 mg/vial", category: catSlugs[0] || "", price: 0, list: 0, stock: 0, lowStockAt: 10, lot: "", body: "", live: false },
     })];
 
     if (key === "tiers") return [
@@ -1276,7 +1286,9 @@ class Component extends DCLogic {
     const pane = this.panes[this.state.pane];
     const { calcPrice = "", calcQty = "1", calcRate = "0" } = this.state;
     const batchText = this.state.batchText || "";
-    const batch = pane.key === "products" && batchText.trim() ? productBatch(batchText, db) : { rows: [], errors: [] };
+    const batchCategories = db.categorySlugs();
+    const batchCategory = batchCategories.includes(this.state.batchCategory) ? this.state.batchCategory : batchCategories[0] || "";
+    const batch = pane.key === "products" && batchText.trim() ? productBatch(batchText, db, batchCategory) : { rows: [], errors: [] };
     const m = db.metrics();
     const sections = ["Operations", "Catalogue", "Pricing", "Content", "Trust", "System"];
     const codes = d.products.map((p) => p.cat);
@@ -1364,7 +1376,8 @@ class Component extends DCLogic {
       isVotes: pane.kind === "votes",
       isSettings: pane.kind === "settings",
       isProducts: pane.key === "products",
-      batchText,
+      batchText, batchCategories, batchCategory,
+      changeBatchCategory: e => this.setState({ batchCategory: e.target.value, batchMessage: "" }),
       changeBatch: e => this.setState({ batchText: e.target.value, batchMessage: "" }),
       calcPrice, calcQty, calcRate,
       ...calculatePrice(calcPrice, calcQty, calcRate),
@@ -1384,13 +1397,13 @@ class Component extends DCLogic {
       batchStatus: this.state.batchMessage || (batch.errors.length ? "Fix all errors before adding products." : ""),
       batchErrors: batch.errors.join("\n"),
       batchPreview: batch.rows.map(p => [
-        p.cat, p.name, p.dose, "$" + p.price.toFixed(2),
+        p.cat, p.name, p.dose, p.category, "$" + p.price.toFixed(2),
         p.list == null ? "" : "List $" + p.list.toFixed(2)
       ].filter(Boolean).join("  /  ")).join("\n"),
       canImport: batch.rows.length > 0 && !batch.errors.length,
       batchButton: "Add " + batch.rows.length + (batch.rows.length === 1 ? " product" : " products"),
       addBatch: () => {
-        const { rows, errors } = productBatch(this.state.batchText || "", db);
+        const { rows, errors } = productBatch(this.state.batchText || "", db, batchCategory);
         if (!rows.length || errors.length) return;
         this.edit(data => {
           data.products = rows.map(p => ({ ...p, id: db.uid("pr") })).concat(data.products);
